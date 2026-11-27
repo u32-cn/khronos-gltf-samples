@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "updated": "2026-11-27",
+  "series": "default",
+  "counting": "files/bytes 从磁盘实算，不含各级 index.json",
+  "files": 384,
+  "bytes": 413326024,
+  "types": [
+    {
+      "name": "gltfs",
+      "path": "gltfs/",
+      "index": "gltfs/index.json",
+      "resources": 116,
+      "files": 384,
+      "bytes": 413326024
+    }
+  ]
+}

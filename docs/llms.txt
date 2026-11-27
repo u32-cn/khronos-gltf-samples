@@ -1,0 +1,20 @@
+# khronos-gltf-samples
+
+非官方镜像，与 Khronos Group 无关联。只取 KhronosGroup/glTF-Sample-Assets 中可免费商用的模型并整理，供 u32-earth 提供 glTF 资源。固定上游 commit e124e8d8。
+
+## 关键路径
+
+- `/` —— 资源浏览页（索引数据已内嵌，无外部依赖）
+- `/assets/index.json` —— 第 1 级：系列清单
+- `/assets/default/index.json` —— 第 2 级：资源类型清单
+- `/assets/default/gltfs/index.json` —— 第 3 级：资源清单
+
+## 使用
+
+读取第 1 级索引，按 `index` 字段下钻到第 3 级；资源 URL 为 `/assets/default/gltfs/<资源名>/<资源名>.glb`。所有路径均为相对路径，不含域名。`files`/`bytes` 不含任何 `index.json` 本身。
+
+每个资源目录保留上游 `README.md` 与对应许可证文本；第 3 级索引的 `license` 字段为 SPDX 表达式，`source` 字段含作者与上游 commit。商标声明随资源保留，不授予 Khronos/Cesium 标识使用权。
+
+## 统计
+
+116 个资源 · 384 个文件 · 413326024 B（394.2 MiB）
