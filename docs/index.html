@@ -84,7 +84,67 @@
   .rail button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--ink-2);cursor:pointer;font-size:13px}
   .rail button:hover{color:var(--brand);border-color:var(--brand)}
   .rail button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .rail button.busy{position:relative;color:var(--brand);border-color:var(--brand);cursor:wait}
+  .rail button.busy::after{content:"";position:absolute;inset:6px;border:2px solid transparent;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+  .rail button.busy span{visibility:hidden}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .view-tools{position:absolute;right:20px;top:20px;display:flex;gap:6px;z-index:10}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%) translateY(12px);z-index:120;background:var(--ink);color:var(--bg);font-size:12.5px;padding:9px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 12px 30px -12px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.warn{background:#c0392b;color:#fff}
+
+  /* ── 调试面板（自建场景树，直读 viewer 的 scene，无跨 bundle 问题） ── */
+  .dbg{position:absolute;top:0;right:0;bottom:0;width:min(330px,100%);z-index:30;display:none;
+    flex-direction:column;background:var(--panel);border-left:1px solid var(--line);
+    box-shadow:-20px 0 40px -32px rgba(11,21,32,.55)}
+  .dbg.show{display:flex}
+  .dbg-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .dbg-head .t{font-size:12.5px;font-weight:650;white-space:nowrap}
+  .dbg-head .fps{font:10.5px/1 var(--mono);color:var(--muted);white-space:nowrap}
+  .dbg-head .spacer{flex:1}
+  .dbg-head .ic{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;
+    border-radius:6px;color:var(--ink-2);cursor:pointer;font-size:11px;font-family:var(--mono);padding:0}
+  .dbg-head .ic:hover{color:var(--brand);border-color:var(--brand)}
+  .dbg-filter{padding:7px 10px;border-bottom:1px solid var(--line)}
+  .dbg-filter input{width:100%;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:7px;
+    background:var(--bg);color:var(--ink);font:12px/1 var(--mono);outline:0}
+  .dbg-filter input:focus{border-color:var(--brand);background:var(--panel)}
+  .dbg-body{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .dbg-sec{border-bottom:1px solid var(--line-2)}
+  .dbg-sec>h4{margin:0;padding:7px 12px 5px;display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;
+    font:10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+  .dbg-sec>h4:hover{color:var(--ink-2)}
+  .dbg-sec>h4 .c{font-size:10px;background:var(--soft);color:var(--ink-2);border-radius:4px;padding:1px 5px;letter-spacing:0}
+  .dbg-sec>h4 .cv{display:inline-block;transform:rotate(0);transition:.15s;font-size:9px;color:var(--muted)}
+  .dbg-sec.closed>h4 .cv{transform:rotate(-90deg)}
+  .dbg-sec.closed .dbg-list{display:none}
+  .dbg-item{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;cursor:pointer;
+    padding:4px 12px 4px 14px;font:11.8px/1.35 var(--mono);color:var(--ink);text-align:left;border-left:2px solid transparent}
+  .dbg-item:hover{background:var(--soft);color:var(--brand);border-left-color:var(--brand)}
+  .dbg-item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit}
+  .dbg-item .cg{font-size:10px;color:var(--muted);flex:0 0 auto}
+  .dbg-item .eye{flex:0 0 auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:10px;padding:0 2px}
+  .dbg-item .eye:hover{color:var(--brand)}
+  .dbg-detail{padding-bottom:14px}
+  .dbg-detail .back{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;
+    cursor:pointer;padding:7px 12px;font:11.5px/1.5 var(--mono);color:var(--brand)}
+  .dbg-detail .back:hover{background:var(--soft)}
+  .dbg-detail .hd{padding:9px 12px 3px;font-size:12.5px;font-weight:650;word-break:break-word}
+  .dbg-detail .sub{padding:0 12px 6px;font:10.5px/1.4 var(--mono);color:var(--muted)}
+  .dbg-kv{display:grid;grid-template-columns:minmax(76px,38%) 1fr;gap:1px 10px;padding:4px 12px 0}
+  .dbg-kv dt{color:var(--muted);font:10.8px/1.7 var(--mono);overflow:hidden;text-overflow:ellipsis}
+  .dbg-kv dd{margin:0;font:11.5px/1.7 var(--mono);color:var(--ink);word-break:break-all}
+  .dbg-empty{padding:12px;color:var(--muted);font-size:11.5px}
+  @media (max-width:900px){
+    /* 单列布局下视口区本身很矮，调试面板改为整屏抽屉，否则只剩 200px 高 */
+    .dbg{position:fixed;inset:0;width:100%;height:100%;border-left:0;box-shadow:none}
+    .dbg-body{padding-bottom:8px}
+  }
+  @media (max-width:560px){
+    .dbg-head{padding:10px 12px}
+  }
 
   /* big-file confirm */
   .confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 20px 50px -20px rgba(11,21,32,.45);max-width:340px;display:none}
@@ -134,6 +194,26 @@
   .jerr{color:#c0392b;padding:20px}
 
   @media (max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:46vh 1fr}.stage{border-top:1px solid var(--line)}}
+
+  /* 窄容器（侧边预览面板等 <560px）：dock 收单行、rail 横排、控制堆叠 */
+  @media (max-width:560px){
+    .dock-top{gap:8px;padding:10px 14px}
+    .dock-top .t{font-size:13px;flex:1 1 100%}
+    .dock-top .m{display:none}
+    .dock-top .btn{padding:6px 10px;font-size:11.5px}
+    .dock-top .spacer{display:none}
+    .pathline{padding:0 14px 10px}
+    .pathline code{max-height:38px;font-size:11px;padding:7px 9px}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;padding:0 14px 14px}
+    .meta div{display:block;min-width:0}
+    .meta span{display:block;font-size:10.5px;margin-bottom:1px}
+    .meta b{font-size:11px;overflow-wrap:anywhere}
+    .badge{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+    .stage-head{padding:10px 14px;gap:8px}
+    .crumb{font-size:10.5px}
+    .rail{flex-direction:row;left:12px;top:12px}
+    .confirm{width:min(300px,92%);padding:16px}
+  }
 </style>
 </head>
 <body>
@@ -177,8 +257,8 @@
       <babylon-viewer id="viewer" env="auto"></babylon-viewer>
       <div class="grid-overlay"></div>
       <div class="rail" id="rail" hidden>
-        <button id="btn-inspector" title="调试 Inspector">⌘</button>
-        <button id="btn-json" title="glb JSON">{}JSON</button>
+        <button id="btn-inspector" title="场景调试面板 (D)" aria-label="场景调试面板"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.4" y="2.4" width="13.2" height="11.2" rx="2"/><path d="M6 2.4v11.2M3.3 5.6h1.4M3.3 8h1.4M3.3 10.4h1.4"/></svg></button>
+        <button id="btn-json" title="查看 glb JSON" style="font-family:var(--mono);font-size:11px">{ }</button>
       </div>
       <div class="confirm" id="confirm">
         <h3 id="cf-title">大文件</h3>
@@ -202,6 +282,17 @@
         <div class="hint">Babylon.js Viewer V2 · vendor 自托管 · 零外部依赖</div>
       </div>
       <div class="prog"><i id="prog-bar"></i></div>
+      <div class="dbg" id="dbg">
+        <div class="dbg-head">
+          <span class="t">Scene 调试</span>
+          <span class="fps" id="dbg-fps">—</span>
+          <span class="spacer"></span>
+          <button class="ic" id="dbg-refresh" title="重新扫描场景">⟳</button>
+          <button class="ic" id="dbg-close" title="关闭 (Esc)">✕</button>
+        </div>
+        <div class="dbg-filter"><input id="dbg-q" placeholder="过滤节点名…" spellcheck="false" autocomplete="off"></div>
+        <div class="dbg-body" id="dbg-body"><div class="dbg-empty">尚未加载模型。</div></div>
+      </div>
     </div>
 
     <div class="dock" id="detail" data-u32-name="detail">
@@ -266,7 +357,7 @@ function render(){
 
 /* ── viewer wiring ── */
 const viewer = $('viewer');
-let inspectorOn = false;
+let dbgOpen = false;
 
 function viewerReady(){ return viewer.viewerDetails && viewer.viewerDetails.scene; }
 
@@ -274,12 +365,13 @@ viewer.addEventListener('viewerready', () => {
   $('canvas-wrap').classList.remove('loading');
   $('prog-bar').style.width = '100%';
   setTimeout(() => { $('prog-bar').style.width = '0'; }, 400);
-  if (inspectorOn) showInspector();
+  if (dbgOpen) renderDbg();
 });
 
 viewer.addEventListener('loadstart', e => {
   $('canvas-wrap').classList.add('loading');
   $('prog-bar').style.width = '5%';
+  if (dbgOpen){ dbg.sig = ''; }
 });
 viewer.addEventListener('progress', e => {
   const p = e.detail && e.detail.lengthComputable ? Math.round(e.detail.loaded / e.detail.total * 100) : null;
@@ -291,69 +383,215 @@ viewer.addEventListener('error', e => {
   $('ph-sub').textContent = String(e.detail && e.detail.message || e.message || '未知错误');
 });
 
-let inspectorToken = null;
-function loadInspectorScript(){
-  return new Promise((res, rej) => {
-    if (window.BabylonInspector) return res();
-    const s = document.createElement('script');
-    s.src = './vendor/babylon-inspector.js';
-    s.onload = res;
-    s.onerror = () => rej(new Error('inspector 加载失败'));
-    document.head.appendChild(s);
-  });
+let toastTimer = null;
+function toast(msg, warn){
+  const t = $('toast') || Object.assign(document.createElement('div'), { id: 'toast', className: 'toast' });
+  if (!t.parentElement) document.body.appendChild(t);
+  t.textContent = msg;
+  t.classList.toggle('warn', !!warn);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
 }
-/* viewer bundle 与 inspector bundle 各自带一份 babylon core（双 core），
-   inspector 按鸭子类型读 scene 上的 observable；viewer 精简裁掉了部分，
-   这里补齐 stub，否则 Scene Explorer 组件崩溃。
-   注意：inspector 首次挂载偶发时序竞争（读 ppm 早于 shim 生效的缓存），
-   ShowInspector 后检测到错误卡时自动重试一次即可恢复 */
-function shimSceneForInspector(scene){
-  const stubObs = () => ({ add(){ return { remove(){} }; }, remove(){}, notifyObservers(){}, notifyObserversWithEvent(){} });
-  ['onActiveCameraChanged','onAfterAnimationsObservable','onAfterRenderObservable','onAnimationGroupRemovedObservable',
-   'onBeforeRenderObservable','onCameraRemovedObservable','onDisposeObservable','onEffectLayerRemovedObservable',
-   'onFrameGraphRemovedObservable','onKeyboardObservable','onLightRemovedObservable','onMaterialRemovedObservable',
-   'onMeshRemovedObservable','onNewAnimationGroupAddedObservable','onNewCameraAddedObservable','onNewEffectLayerAddedObservable',
-   'onNewFrameGraphAddedObservable','onNewLightAddedObservable','onNewMaterialAddedObservable','onNewMeshAddedObservable',
-   'onNewParticleSystemAddedObservable','onNewPostProcessAddedObservable','onNewSkeletonAddedObservable',
-   'onNewSpriteManagerAddedObservable','onNewTextureAddedObservable','onNewTransformNodeAddedObservable',
-   'onParticleSystemRemovedObservable','onPointerObservable','onPostProcessRemovedObservable','onPrePointerObservable',
-   'onSkeletonRemovedObservable','onSpriteManagerRemovedObservable','onTextureRemovedObservable','onTransformNodeRemovedObservable'
-  ].forEach(n => { if (!scene[n]) scene[n] = stubObs(); });
-  if (!scene.postProcessRenderPipelineManager) {
-    scene.postProcessRenderPipelineManager = { supportedPipelines: [], onNewPipelineAddedObservable: stubObs(), onPipelineRemovedObservable: stubObs() };
+/* ── 场景调试面板 ─────────────────────────────────────────────
+   直接读 viewer 暴露的同一个 scene 对象（同一个 Babylon 运行时），
+   不加载第二份 babylon core，因此没有双 core 的鸭子类型缺失 / 时序竞争问题。
+   提供：场景树（Meshes/Transform/Cameras/Lights/Materials/Textures/Anim/Skeletons）
+        + 元素属性表 + 名称过滤 + 可见性开关 + FPS。 */
+const dbg = { q: '', detail: null, flat: [], closed: Object.create(null) };
+window.__dbg = dbg;
+const safe = (fn, d) => { try { const v = fn(); return v === undefined ? d : v; } catch (e) { return d; } };
+function dnm(o){
+  let n = String(safe(() => o.name, '') || safe(() => o.id, '') || '(unnamed)');
+  /* glb 里的内嵌纹理会把整段 base64 当 name，这里截断，否则整棵树被撑爆 */
+  if (n.startsWith('data:')){
+    const cut = n.indexOf(';');
+    n = n.slice(0, cut > 0 ? cut : 24) + ' …';
+  } else if (n.length > 52){
+    n = n.slice(0, 46) + '…';
   }
+  return n;
 }
-async function showInspector(){
-  const vd = viewerReady();
-  if (!vd) return;
-  try {
-    await loadInspectorScript();
-    shimSceneForInspector(vd.scene);
-    inspectorToken = window.BabylonInspector.ShowInspector(vd.scene, {});
-    /* 时序竞争自愈：inspector 的 Scene Explorer 偶发在 shim 读取前解构 ppm 引用，
-       出现 "Something went wrong" 错误卡；dispose 后重开一次即恢复 */
-    setTimeout(() => {
-      const broken = [...document.querySelectorAll('div')].some(d => d.textContent === 'Something went wrong');
-      if (broken && inspectorToken) {
-        inspectorToken.dispose();
-        shimSceneForInspector(vd.scene);
-        inspectorToken = window.BabylonInspector.ShowInspector(vd.scene, {});
-      }
-    }, 4000);
-  } catch (err) {
-    $('ph-title').textContent = 'Inspector 加载失败';
-    $('ph-sub').textContent = err.message;
+const dcls = o => safe(() => o.getClassName(), '') || '';
+const v3 = v => [v.x, v.y, v.z].map(n => Math.round(n * 1000) / 1000).join(', ');
+
+const DBG_SECTIONS = [
+  { key: 'meshes',  label: 'Meshes',           get: s => s.meshes },
+  { key: 'tnodes',  label: 'Transform Nodes',  get: s => s.transformNodes },
+  { key: 'cameras', label: 'Cameras',          get: s => s.cameras },
+  { key: 'lights',  label: 'Lights',           get: s => s.lights },
+  { key: 'mats',    label: 'Materials',        get: s => s.materials },
+  { key: 'tex',     label: 'Textures',         get: s => s.textures },
+  { key: 'anim',    label: 'Animation Groups', get: s => s.animationGroups },
+  { key: 'skel',    label: 'Skeletons',        get: s => s.skeletons }
+];
+
+function dbgProps(o){
+  const rows = [];
+  const add = (k, v) => {
+    if (v === undefined || v === null || v === '' || (typeof v === 'number' && !isFinite(v))) return;
+    rows.push([k, String(v)]);
+  };
+  add('class', dcls(o));
+  add('name', safe(() => o.name));
+  add('id', safe(() => o.id));
+  add('uniqueId', safe(() => o.uniqueId));
+  add('enabled', safe(() => (o.isEnabled ? o.isEnabled() : undefined)));
+  add('visible', safe(() => (typeof o.isVisible === 'boolean' ? o.isVisible : undefined)));
+  const p = safe(() => o.position), r = safe(() => o.rotation), sc = safe(() => o.scaling);
+  if (p) add('position', v3(p));
+  if (r) add('rotation', v3(r));
+  if (sc) add('scaling', v3(sc));
+  add('parent', safe(() => (o.parent ? dnm(o.parent) : undefined)));
+  /* mesh */
+  const verts = safe(() => (o.getTotalVertices ? o.getTotalVertices() : undefined));
+  if (verts) add('vertices', verts.toLocaleString());
+  const idx = safe(() => (o.getTotalIndices ? o.getTotalIndices() : undefined));
+  if (idx) add('triangles', Math.floor(idx / 3).toLocaleString());
+  add('material', safe(() => (o.material ? dnm(o.material) : undefined)));
+  add('skeleton', safe(() => (o.skeleton ? dnm(o.skeleton) : undefined)));
+  add('morphTargets', safe(() => (o.morphTargetManager ? o.morphTargetManager.numTargets : undefined)));
+  const bb = safe(() => (o.getBoundingInfo ? o.getBoundingInfo() : undefined));
+  if (bb && bb.boundingBox) {
+    const e = bb.boundingBox.extendSize;
+    add('bbox (half)', (Math.round(e.x * 100) / 100) + ' × ' + (Math.round(e.y * 100) / 100) + ' × ' + (Math.round(e.z * 100) / 100));
   }
-}
-function hideInspector(){
-  if (inspectorToken) { inspectorToken.dispose(); inspectorToken = null; }
+  /* texture */
+  const sz = safe(() => (o.getSize ? o.getSize() : undefined));
+  if (sz && sz.width) add('size', sz.width + ' × ' + sz.height);
+  add('url', safe(() => o.url));
+  add('hasAlpha', safe(() => (typeof o.hasAlpha === 'boolean' ? o.hasAlpha : undefined)));
+  /* material */
+  add('alpha', safe(() => (typeof o.alpha === 'number' && o.alpha !== 1 ? o.alpha : undefined)));
+  add('backFaceCulling', safe(() => (typeof o.backFaceCulling === 'boolean' ? o.backFaceCulling : undefined)));
+  add('albedo', safe(() => (o.albedoTexture ? dnm(o.albedoTexture) : undefined)));
+  /* light */
+  add('intensity', safe(() => o.intensity));
+  add('diffuse', safe(() => (o.diffuse ? v3(o.diffuse) : undefined)));
+  /* animation group */
+  add('range', safe(() => (typeof o.from === 'number' ? o.from + ' – ' + o.to : undefined)));
+  add('animatables', safe(() => (o.animatables ? o.animatables.length : undefined)));
+  add('playing', safe(() => (typeof o.isPlaying === 'boolean' ? o.isPlaying : undefined)));
+  add('speedRatio', safe(() => (typeof o.speedRatio === 'number' ? o.speedRatio : undefined)));
+  /* skeleton */
+  add('bones', safe(() => (o.bones ? o.bones.length : undefined)));
+  return rows;
 }
 
-$('btn-inspector').onclick = () => {
-  inspectorOn = !inspectorOn;
-  $('btn-inspector').classList.toggle('on', inspectorOn);
-  inspectorOn ? showInspector() : hideInspector();
-};
+function renderDbg(){
+  const box = $('dbg-body');
+  const scene = viewerReady();
+  if (!scene){ box.innerHTML = '<div class="dbg-empty">尚未加载模型。</div>'; $('dbg-fps').textContent = '—'; return; }
+  if (dbg.detail){ renderDbgDetail(dbg.detail); return; }
+
+  const q = dbg.q.trim().toLowerCase();
+  dbg.flat = [];
+  let html = '';
+  let total = 0;
+  for (const sec of DBG_SECTIONS){
+    const all = safe(() => sec.get(scene), []) || [];
+    const items = q ? all.filter(o => (dnm(o) + ' ' + dcls(o)).toLowerCase().includes(q)) : all;
+    if (!items.length) continue;
+    total += items.length;
+    const closed = dbg.closed[sec.key] || q !== '';
+    html += '<div class="dbg-sec' + (closed ? ' closed' : '') + '" data-sec="' + sec.key + '">'
+      + '<h4><span class="cv">▾</span>' + sec.label + '<span class="c">' + items.length + '</span></h4>'
+      + '<div class="dbg-list">';
+    for (const o of items){
+      const k = dbg.flat.push(o) - 1;
+      const vis = safe(() => o.isVisible);
+      const eye = (typeof vis === 'boolean' && (o.getTotalVertices || o.getBoundingInfo))
+        ? '<span class="eye" data-eye="' + k + '" title="切换可见">' + (vis ? '◉' : '○') + '</span>' : '';
+      html += '<div class="dbg-item" data-k="' + k + '" role="button" tabindex="0">'
+        + '<span class="nm">' + esc(dnm(o)) + '</span>'
+        + '<span class="cg">' + esc(dcls(o)) + '</span>' + eye + '</div>';
+    }
+    html += '</div></div>';
+  }
+  box.innerHTML = html || '<div class="dbg-empty">' + (q ? '没有匹配「' + esc(q) + '」的节点' : '场景里没有可调试对象') + '</div>';
+}
+
+function renderDbgDetail(o){
+  const rows = dbgProps(o).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
+  $('dbg-body').innerHTML = '<div class="dbg-detail">'
+    + '<button class="back" id="dbg-back">← 返回列表</button>'
+    + '<div class="hd">' + esc(dnm(o)) + '</div>'
+    + '<div class="sub">' + esc(dcls(o)) + ' · uniqueId ' + esc(String(safe(() => o.uniqueId, '-'))) + '</div>'
+    + '<dl class="dbg-kv">' + rows + '</dl></div>';
+}
+
+function openDbg(){
+  if (!cur){ toast('请先在左侧选择一个模型', true); return; }
+  dbgOpen = true;
+  dbg.detail = null;
+  $('dbg').classList.add('show');
+  $('btn-inspector').classList.add('on');
+  renderDbg();
+  tickFps();
+  clearInterval(dbg.timer);
+  dbg.timer = setInterval(tickFps, 1000);
+}
+
+function closeDbg(){
+  dbgOpen = false;
+  dbg.detail = null;
+  $('dbg').classList.remove('show');
+  $('btn-inspector').classList.remove('on');
+  clearInterval(dbg.timer);
+}
+
+function tickFps(){
+  const scene = viewerReady();
+  const fps = scene ? safe(() => Math.round(scene.getEngine().getFps())) : null;
+  $('dbg-fps').textContent = fps ? fps + ' fps' : '—';
+  /* viewer 换模型时不一定重发 viewerready（同一 scene 对象被复用），
+     这里用对象计数签名兜底刷新，避免面板显示上一个模型的残留数据 */
+  if (!dbgOpen) return;
+  const sig = scene
+    ? [scene.meshes.length, scene.materials.length, scene.textures.length, scene.animationGroups.length].join('/')
+    : '';
+  if (sig !== dbg.sig){
+    dbg.sig = sig;
+    dbg.detail = null;
+    renderDbg();
+  }
+}
+
+$('btn-inspector').onclick = () => { dbgOpen ? closeDbg() : openDbg(); };
+$('dbg-close').onclick = closeDbg;
+$('dbg-refresh').onclick = () => { dbg.detail = null; renderDbg(); tickFps(); };
+$('dbg-q').oninput = e => { dbg.q = e.target.value; dbg.detail = null; renderDbg(); };
+
+$('dbg-body').addEventListener('click', e => {
+  const eye = e.target.closest('[data-eye]');
+  if (eye){
+    e.stopPropagation();
+    const o = dbg.flat[+eye.dataset.eye];
+    const visNow = safe(() => o.isVisible);
+    if (typeof visNow === 'boolean'){ o.isVisible = !visNow; renderDbg(); }
+    return;
+  }
+  const back = e.target.closest('#dbg-back');
+  if (back){ dbg.detail = null; renderDbg(); return; }
+  const secHead = e.target.closest('.dbg-sec > h4');
+  if (secHead){
+    const sec = secHead.parentElement;
+    sec.classList.toggle('closed');
+    dbg.closed[sec.dataset.sec] = sec.classList.contains('closed');
+    return;
+  }
+  const item = e.target.closest('.dbg-item');
+  if (item){
+    const o = dbg.flat[+item.dataset.k];
+    if (o){ dbg.detail = o; renderDbgDetail(o); }
+  }
+});
+$('dbg-body').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('dbg-item')) e.target.click();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && dbgOpen) closeDbg();
+});
 
 /* ── glb JSON viewer ── */
 async function loadGlbJson(url){
