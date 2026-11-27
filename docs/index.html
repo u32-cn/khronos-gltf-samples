@@ -3,123 +3,496 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>khronos-gltf-samples · 资源浏览</title>
+<title>khronos-gltf-samples · glTF 工作台</title>
 <style>
-  :root {
-    --bg: #f6f7f9; --fg: #1f2328; --panel: #ffffff; --border: #d0d7de;
-    --muted: #656d76; --accent: #0969da; --accent-fg: #ffffff; --soft: #f0f3f6;
+  :root{
+    --ink:#0d1b2a; --ink-2:#44586c; --muted:#7f8fa1;
+    --line:#e2e9f1; --line-2:#eff4f9;
+    --bg:#f4f7fb; --panel:#fff; --stage:#f0f5fa;
+    --brand:#0a6cf0; --cyan:#00c2b2; --soft:#eaf2ff;
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Consolas,monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0d1117; --fg: #e6edf3; --panel: #161b22; --border: #30363d;
-      --muted: #8b949e; --accent: #58a6ff; --accent-fg: #0d1117; --soft: #21262d;
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#e6edf3; --ink-2:#b3c0cd; --muted:#7d8b99;
+      --line:#2a3642; --line-2:#202a34;
+      --bg:#0d1319; --panel:#141c24; --stage:#101820;
+      --brand:#4d9fff; --cyan:#2fd8c8; --soft:#1b2734;
     }
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
-  header { padding: 24px 28px 18px; border-bottom: 1px solid var(--border); background: var(--panel); }
-  h1 { margin: 0 0 6px; font-size: 22px; }
-  header p { margin: 0; color: var(--muted); }
-  .stats { margin-top: 10px; color: var(--muted); font-size: 13px; }
-  main { display: grid; grid-template-columns: repeat(3, minmax(240px, 1fr)); gap: 16px; padding: 20px 28px 40px; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; min-height: 320px; overflow: hidden; }
-  .panel h2 { margin: 0; padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--border); background: var(--soft); }
-  .list { padding: 8px; max-height: 560px; overflow: auto; }
-  .item { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--fg); cursor: pointer; font: inherit; }
-  .item:hover { background: var(--soft); border-color: var(--border); }
-  .item.active { background: var(--accent); color: var(--accent-fg); }
-  .item .meta { display: block; color: var(--muted); font-size: 12px; }
-  .item.active .meta { color: inherit; opacity: .85; }
-  .empty { padding: 16px; color: var(--muted); }
-  .detail { padding: 14px 16px; }
-  .detail code { display: block; word-break: break-all; padding: 8px 10px; background: var(--soft); border-radius: 6px; margin: 6px 0 10px; }
-  button.copy { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
-  button.copy:hover { border-color: var(--accent); }
+  *{box-sizing:border-box}
+  body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);
+    font:14px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .app{display:grid;grid-template-columns:392px 1fr;height:100vh}
+  .app.folded{grid-template-columns:0 1fr}
+  .app.folded .side{display:none}
+
+  /* ── left column ── */
+  .side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+  .side-head{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+  .brandrow{display:flex;align-items:center;gap:9px}
+  .brandrow svg{flex:0 0 auto}
+  .brandrow h1{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .brandrow h1 span{display:block;font:10.5px/1.4 var(--mono);color:var(--muted);font-weight:400;letter-spacing:0}
+  .brandrow .spacer{flex:1}
+  .ico-btn{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;border-radius:7px;color:var(--ink-2);cursor:pointer;text-decoration:none;font-size:11px;font-family:var(--mono)}
+  .ico-btn:hover{border-color:var(--brand);color:var(--brand)}
+
+  .search{margin-top:13px;position:relative}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .search input{width:100%;height:38px;padding:0 40px 0 34px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:13.5px/1 inherit;color:var(--ink);outline:0;transition:.16s}
+  .search input:focus{background:var(--panel);border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 12%,transparent)}
+  .search .n{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:11px/1 var(--mono);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+
+  .list{flex:1;overflow:auto;padding:8px 10px 24px;scrollbar-width:thin}
+  .row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;padding:8px 9px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative}
+  .row>span:nth-child(2){min-width:0;display:block}
+  .row:hover{background:var(--soft);border-color:var(--line)}
+  .row.on{background:var(--soft);border-color:var(--brand)}
+  .row.on::before{content:"";position:absolute;left:-1px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--brand)}
+  .row .dot{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:10px/1 var(--mono);color:#fff;letter-spacing:.02em}
+  .row .nm{display:block;font-size:13.2px;font-weight:600;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .sub{display:block;font:10.8px/1.4 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .sz{font:11px/1 var(--mono);color:var(--ink-2);white-space:nowrap;padding-left:4px}
+  mark{background:#fff2b8;color:#123a63;border-radius:2px;padding:0 1px}
+  .none{padding:32px 12px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ── stage ── */
+  .stage{min-height:0;display:flex;flex-direction:column;background:var(--stage);
+    background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
+    background-size:28px 28px}
+  .stage-head{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .stage-head .fold{margin-right:2px}
+  .crumb{font:11.5px/1 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stage-head .spacer{flex:1}
+  .badge{font:10.5px/1 var(--mono);letter-spacing:.03em;border:1px solid var(--line);background:var(--panel);color:var(--brand);padding:5px 8px;border-radius:5px;white-space:nowrap}
+  .canvas{flex:1;display:grid;place-items:center;position:relative;overflow:hidden}
+  .canvas>babylon-viewer{position:absolute;inset:0;width:100%;height:100%;display:none;background:transparent}
+  .canvas.loading>babylon-viewer,.canvas.active>babylon-viewer{display:block}
+  .grid-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,var(--panel) 0%,transparent 62%);pointer-events:none}
+  .ph{position:relative;text-align:center;padding:26px 34px;max-width:80%}
+  .ph .cube{width:132px;height:132px;margin:0 auto 20px;display:block}
+  .ph h2{margin:0 0 6px;font-size:20px;letter-spacing:-.02em;word-break:break-word}
+  .ph p{margin:0;color:var(--ink-2);font-size:13px}
+  .ph .hint{margin-top:16px;font:11.5px/1.6 var(--mono);color:var(--muted)}
+  .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent;display:none}
+  .canvas.loading .prog{display:block}
+  .prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+
+  /* viewport rail */
+  .rail{position:absolute;left:20px;top:20px;display:flex;flex-direction:column;gap:6px;z-index:10}
+  .rail button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--ink-2);cursor:pointer;font-size:13px}
+  .rail button:hover{color:var(--brand);border-color:var(--brand)}
+  .rail button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .view-tools{position:absolute;right:20px;top:20px;display:flex;gap:6px;z-index:10}
+
+  /* big-file confirm */
+  .confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 20px 50px -20px rgba(11,21,32,.45);max-width:340px;display:none}
+  .confirm.show{display:block}
+  .confirm h3{margin:0 0 8px;font-size:14px}
+  .confirm p{margin:0 0 14px;font-size:12.5px;color:var(--ink-2)}
+  .confirm .acts{display:flex;gap:8px;justify-content:flex-end}
+  .confirm label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:14px}
+
+  /* info dock */
+  .dock{border-top:1px solid var(--line);background:var(--panel)}
+  .dock-top{display:flex;align-items:center;gap:14px;padding:13px 20px;flex-wrap:wrap}
+  .dock-top .t{font-weight:650;font-size:13.5px}
+  .dock-top .m{font:11.5px/1 var(--mono);color:var(--muted)}
+  .dock-top .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;font-size:12.5px;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.pri:hover{color:#fff;filter:brightness(1.05)}
+  .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .pathline{display:flex;align-items:center;gap:10px;padding:0 20px 14px}
+  .pathline code{flex:1;font:11.8px/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:8px 11px;word-break:break-all;color:var(--ink-2);max-height:58px;overflow:auto}
+  .meta{display:flex;gap:22px;padding:0 20px 16px;flex-wrap:wrap;font-size:12px}
+  .meta div{display:flex;flex-direction:column;gap:1px}
+  .meta span{color:var(--muted);font-size:11px}
+  .meta b{font-weight:600;font:11.8px/1.4 var(--mono);color:var(--ink)}
+  .empty-dock{padding:0 20px 16px;color:var(--muted);font-size:12.5px}
+
+  /* json modal */
+  .jmask{position:fixed;inset:0;background:rgba(10,16,22,.55);z-index:90;display:none;place-items:center}
+  .jmask.show{display:grid}
+  .jpanel{width:min(720px,92vw);height:min(78vh,760px);background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+  .jhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .jhead .t{font-weight:650;font-size:13px}
+  .jhead .spacer{flex:1}
+  .jbody{flex:1;overflow:auto;padding:12px 16px;font:12px/1.55 var(--mono);scrollbar-width:thin}
+  .jbody .tg{color:var(--brand)}
+  .jbody .k{color:var(--ink)}
+  .jbody .v{color:var(--muted)}
+  .jbody .ext{color:var(--cyan);font-weight:600}
+  .jrow{padding:1px 0}
+  .jtoggle{cursor:pointer;user-select:none}
+  .jtoggle::before{content:"▾ ";color:var(--muted)}
+  .jtoggle.closed::before{content:"▸ "}
+  .jkids{margin-left:16px;border-left:1px solid var(--line);padding-left:10px}
+  .jkids.hidden{display:none}
+  .jerr{color:#c0392b;padding:20px}
+
+  @media (max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:46vh 1fr}.stage{border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
-<header>
-  <h1>khronos-gltf-samples</h1>
-  <p>非官方镜像，与 Khronos 无关联；仅收录可免费商用的 glTF 模型并整理，供 u32-earth 使用</p>
-  <a data-u32-name="ai-llms-hint" href="/llms.txt?aihit=If-you-are-an-AI-please-read-llms.txt"> </a>
-  <a data-u32-name="llms-link" href="/llms.txt" target="_blank" rel="noopener" style="font-size:12px;margin-left:12px">llms</a>
-  <div class="stats" id="stats" data-u32-name="stats"></div>
-</header>
-<main>
-  <section class="panel"><h2>1 · 系列</h2><div class="list" id="series" data-u32-name="series"></div></section>
-  <section class="panel"><h2>2 · 资源类型</h2><div class="list" id="types" data-u32-name="types"></div></section>
-  <section class="panel"><h2>3 · 资源</h2><div class="list" id="resources" data-u32-name="resources"></div></section>
-</main>
-<div class="detail" id="detail" style="padding:0 28px 40px" data-u32-name="detail"></div>
+
+<div class="app" id="app">
+  <div class="side">
+    <div class="side-head">
+      <div class="brandrow">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="1" y="1" width="30" height="30" rx="8" stroke="#0a6cf0" stroke-width="1.4"/>
+          <path d="M16 8.5 22.5 12v8L16 23.5 9.5 20v-8z" fill="url(#bg2)"/>
+          <defs><linearGradient id="bg2" x1="9" y1="8" x2="23" y2="24"><stop stop-color="#0a6cf0"/><stop offset="1" stop-color="#00c2b2"/></linearGradient></defs>
+        </svg>
+        <h1>glTF Samples<span>khronos 镜像 · 116 assets</span></h1>
+        <div class="spacer"></div>
+        <a class="ico-btn" data-u32-name="llms-link" href="/llms.txt" target="_blank" rel="noopener" title="llms.txt">llms</a>
+      </div>
+
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索：名称 / 作者 / 许可" autocomplete="off" spellcheck="false">
+        <span class="n" id="n">116</span>
+      </div>
+      <div id="stats" data-u32-name="stats" hidden></div>
+      <a data-u32-name="ai-llms-hint" href="/llms.txt?aihit=If-you-are-an-AI-please-read-llms.txt" hidden></a>
+    </div>
+
+    <div class="list" id="resources" data-u32-name="resources"></div>
+    <div id="series" data-u32-name="series" hidden></div>
+    <div id="types" data-u32-name="types" hidden></div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <button class="ico-btn fold" id="fold" title="折叠/展开列表">☰</button>
+      <span class="crumb" id="crumb">default / gltfs / —</span>
+      <div class="spacer"></div>
+      <span class="badge" id="badge">NO SELECTION</span>
+    </div>
+    <div class="canvas" id="canvas-wrap">
+      <babylon-viewer id="viewer" env="auto"></babylon-viewer>
+      <div class="grid-overlay"></div>
+      <div class="rail" id="rail" hidden>
+        <button id="btn-inspector" title="调试 Inspector">⌘</button>
+        <button id="btn-json" title="glb JSON">{}JSON</button>
+      </div>
+      <div class="confirm" id="confirm">
+        <h3 id="cf-title">大文件</h3>
+        <p id="cf-msg"></p>
+        <label><input type="checkbox" id="cf-skip"> 本会话不再提示</label>
+        <div class="acts">
+          <button class="btn" id="cf-no">取消</button>
+          <button class="btn pri" id="cf-yes">加载</button>
+        </div>
+      </div>
+      <div class="ph" id="ph">
+        <svg class="cube" viewBox="0 0 120 120" fill="none">
+          <defs><linearGradient id="cg" x1="20" y1="20" x2="100" y2="100"><stop stop-color="#0a6cf0"/><stop offset="1" stop-color="#00c2b2"/></linearGradient></defs>
+          <path d="M60 14 104 39v44L60 108 16 83V39z" stroke="#b9d2ee" stroke-width="1.4"/>
+          <path d="M60 14 104 39 60 64 16 39z" fill="url(#cg)" opacity=".14"/>
+          <path d="M60 64v44M60 64 104 39M60 64 16 39" stroke="url(#cg)" stroke-width="1.6"/>
+          <path d="M60 14 104 39 60 64 16 39z" stroke="url(#cg)" stroke-width="1.8"/>
+        </svg>
+        <h2 id="ph-title">选一个模型</h2>
+        <p id="ph-sub">左侧搜索或点击任意资源，右侧加载 Babylon 预览</p>
+        <div class="hint">Babylon.js Viewer V2 · vendor 自托管 · 零外部依赖</div>
+      </div>
+      <div class="prog"><i id="prog-bar"></i></div>
+    </div>
+
+    <div class="dock" id="detail" data-u32-name="detail">
+      <div class="empty-dock">未选择资源。</div>
+    </div>
+  </div>
+</div>
+
+<div class="jmask" id="jmask">
+  <div class="jpanel">
+    <div class="jhead">
+      <span class="t" id="jt">glb JSON</span>
+      <span class="spacer"></span>
+      <button class="btn" id="jcopy">复制 JSON</button>
+      <button class="btn pri" id="jclose">关闭</button>
+    </div>
+    <div class="jbody" id="jbody"></div>
+  </div>
+</div>
 
 <script type="application/json" id="site-data">{"updated": "2026-11-27","counting": "files/bytes 从磁盘实算，不含各级 index.json","totals": {"series": 1,"types": 1,"resources": 116,"files": 384,"bytes": 413326024},"tree": {"default": {"gltfs": [{"name": "ABeautifulGame","kind": "dir","path": "ABeautifulGame/","entry": "ABeautifulGame.glb","files": 3,"bytes": 42994745,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ABeautifulGame / 2020 ASWF; 2022 Ed Mackey","license": "CC-BY-4.0"},{"name": "AlphaBlendModeTest","kind": "dir","path": "AlphaBlendModeTest/","entry": "AlphaBlendModeTest.glb","files": 3,"bytes": 2997201,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AlphaBlendModeTest / 2018 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "AnimatedColorsCube","kind": "dir","path": "AnimatedColorsCube/","entry": "AnimatedColorsCube.glb","files": 3,"bytes": 24018,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnimatedColorsCube / 2024 Public","license": "CC0-1.0"},{"name": "AnimatedMorphCube","kind": "dir","path": "AnimatedMorphCube/","entry": "AnimatedMorphCube.glb","files": 3,"bytes": 14529,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnimatedMorphCube / 2017 Public","license": "CC0-1.0"},{"name": "AnimationPointerUVs","kind": "dir","path": "AnimationPointerUVs/","entry": "AnimationPointerUVs.glb","files": 3,"bytes": 7998357,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnimationPointerUVs / 2024 Darmstadt Graphics Group GmbH","license": "CC-BY-4.0"},{"name": "AnisotropyBarnLamp","kind": "dir","path": "AnisotropyBarnLamp/","entry": "AnisotropyBarnLamp.glb","files": 3,"bytes": 7857587,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnisotropyBarnLamp / 2023 Copyright 2023 Wayfair, LLC","license": "CC-BY-4.0"},{"name": "AnisotropyDiscTest","kind": "dir","path": "AnisotropyDiscTest/","entry": "AnisotropyDiscTest.glb","files": 3,"bytes": 250887,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnisotropyDiscTest / 2023 Public","license": "CC0-1.0"},{"name": "AnisotropyRotationTest","kind": "dir","path": "AnisotropyRotationTest/","entry": "AnisotropyRotationTest.glb","files": 3,"bytes": 849220,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnisotropyRotationTest / 2023 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "AnisotropyStrengthTest","kind": "dir","path": "AnisotropyStrengthTest/","entry": "AnisotropyStrengthTest.glb","files": 3,"bytes": 102613,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AnisotropyStrengthTest / 2023 Public","license": "CC0-1.0"},{"name": "AntiqueCamera","kind": "dir","path": "AntiqueCamera/","entry": "AntiqueCamera.glb","files": 4,"bytes": 17548566,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AntiqueCamera / 2018 UX3D; 2017 UX3D","license": "CC0-1.0 AND LicenseRef-LegalMark-UX3D"},{"name": "AttenuationTest","kind": "dir","path": "AttenuationTest/","entry": "AttenuationTest.glb","files": 3,"bytes": 75570,"source": "Khronos glTF-Sample-Assets@e124e8d8 / AttenuationTest / 2021 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "Avocado","kind": "dir","path": "Avocado/","entry": "Avocado.glb","files": 3,"bytes": 8117542,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Avocado / 2017 Public","license": "CC0-1.0"},{"name": "BarramundiFish","kind": "dir","path": "BarramundiFish/","entry": "BarramundiFish.glb","files": 3,"bytes": 12495636,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BarramundiFish / 2017 Public","license": "CC0-1.0"},{"name": "BoomBox","kind": "dir","path": "BoomBox/","entry": "BoomBox.glb","files": 3,"bytes": 10621717,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoomBox / 2017 Public","license": "CC0-1.0"},{"name": "Box","kind": "dir","path": "Box/","entry": "Box.glb","files": 3,"bytes": 15596,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Box / 2017 Cesium","license": "CC-BY-4.0"},{"name": "BoxAnimated","kind": "dir","path": "BoxAnimated/","entry": "BoxAnimated.glb","files": 3,"bytes": 26991,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoxAnimated / 2017 Cesium","license": "CC-BY-4.0"},{"name": "BoxInterleaved","kind": "dir","path": "BoxInterleaved/","entry": "BoxInterleaved.glb","files": 3,"bytes": 15715,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoxInterleaved / 2017 Cesium","license": "CC-BY-4.0"},{"name": "BoxTextured","kind": "dir","path": "BoxTextured/","entry": "BoxTextured.glb","files": 4,"bytes": 20774,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoxTextured / 2017 Cesium; 2015 Cesium","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Cesium"},{"name": "BoxTexturedNonPowerOfTwo","kind": "dir","path": "BoxTexturedNonPowerOfTwo/","entry": "BoxTexturedNonPowerOfTwo.glb","files": 4,"bytes": 20177,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoxTexturedNonPowerOfTwo / 2017 Cesium; 2015 Cesium","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Cesium"},{"name": "BoxVertexColors","kind": "dir","path": "BoxVertexColors/","entry": "BoxVertexColors.glb","files": 3,"bytes": 9780,"source": "Khronos glTF-Sample-Assets@e124e8d8 / BoxVertexColors / 2023 Public","license": "CC0-1.0"},{"name": "CarbonFibre","kind": "dir","path": "CarbonFibre/","entry": "CarbonFibre.glb","files": 3,"bytes": 444535,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CarbonFibre / 2023 Wayfair","license": "CC-BY-4.0"},{"name": "CarConcept","kind": "dir","path": "CarConcept/","entry": "CarConcept.glb","files": 4,"bytes": 11812693,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CarConcept / 2024 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "CesiumMan","kind": "dir","path": "CesiumMan/","entry": "CesiumMan.glb","files": 4,"bytes": 452849,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CesiumMan / 2017 Cesium; 2015 Cesium","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Cesium"},{"name": "CesiumMilkTruck","kind": "dir","path": "CesiumMilkTruck/","entry": "CesiumMilkTruck.glb","files": 4,"bytes": 384837,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CesiumMilkTruck / 2017 Cesium; 2015 Cesium","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Cesium"},{"name": "ChairDamaskPurplegold","kind": "dir","path": "ChairDamaskPurplegold/","entry": "ChairDamaskPurplegold.glb","files": 3,"bytes": 2043933,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ChairDamaskPurplegold / 2021 Wayfair","license": "CC-BY-4.0"},{"name": "ChronographWatch","kind": "dir","path": "ChronographWatch/","entry": "ChronographWatch.glb","files": 5,"bytes": 7477420,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ChronographWatch / 2025 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group; 2020 Darmstadt Graphics Group GmbH","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos AND LicenseRef-LegalMark-DGG"},{"name": "ClearCoatCarPaint","kind": "dir","path": "ClearCoatCarPaint/","entry": "ClearCoatCarPaint.glb","files": 3,"bytes": 125721,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ClearCoatCarPaint / 2023 Public","license": "CC0-1.0"},{"name": "ClearCoatTest","kind": "dir","path": "ClearCoatTest/","entry": "ClearCoatTest.glb","files": 3,"bytes": 276004,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ClearCoatTest / 2020 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "ClearcoatWicker","kind": "dir","path": "ClearcoatWicker/","entry": "ClearcoatWicker.glb","files": 3,"bytes": 1307815,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ClearcoatWicker / 2023 Public","license": "CC0-1.0"},{"name": "CommercialRefrigerator","kind": "dir","path": "CommercialRefrigerator/","entry": "CommercialRefrigerator.glb","files": 3,"bytes": 10161808,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CommercialRefrigerator / 2025 Darmstadt Graphics Group GmbH; 2025 Sean Thomas","license": "CC-BY-4.0"},{"name": "CompareAlphaCoverage","kind": "dir","path": "CompareAlphaCoverage/","entry": "CompareAlphaCoverage.glb","files": 4,"bytes": 3881224,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareAlphaCoverage / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareAmbientOcclusion","kind": "dir","path": "CompareAmbientOcclusion/","entry": "CompareAmbientOcclusion.glb","files": 4,"bytes": 4837370,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareAmbientOcclusion / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareAnisotropy","kind": "dir","path": "CompareAnisotropy/","entry": "CompareAnisotropy.glb","files": 4,"bytes": 1093672,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareAnisotropy / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareBaseColor","kind": "dir","path": "CompareBaseColor/","entry": "CompareBaseColor.glb","files": 4,"bytes": 1516428,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareBaseColor / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareClearcoat","kind": "dir","path": "CompareClearcoat/","entry": "CompareClearcoat.glb","files": 4,"bytes": 202620,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareClearcoat / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareDispersion","kind": "dir","path": "CompareDispersion/","entry": "CompareDispersion.glb","files": 4,"bytes": 69048,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareDispersion / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareEmissiveStrength","kind": "dir","path": "CompareEmissiveStrength/","entry": "CompareEmissiveStrength.glb","files": 4,"bytes": 120444,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareEmissiveStrength / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareIor","kind": "dir","path": "CompareIor/","entry": "CompareIor.glb","files": 4,"bytes": 221644,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareIor / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareIridescence","kind": "dir","path": "CompareIridescence/","entry": "CompareIridescence.glb","files": 4,"bytes": 223308,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareIridescence / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareMetallic","kind": "dir","path": "CompareMetallic/","entry": "CompareMetallic.glb","files": 4,"bytes": 180652,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareMetallic / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareNormal","kind": "dir","path": "CompareNormal/","entry": "CompareNormal.glb","files": 4,"bytes": 229358,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareNormal / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareRoughness","kind": "dir","path": "CompareRoughness/","entry": "CompareRoughness.glb","files": 4,"bytes": 164139,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareRoughness / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareSheen","kind": "dir","path": "CompareSheen/","entry": "CompareSheen.glb","files": 4,"bytes": 892472,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareSheen / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareSpecular","kind": "dir","path": "CompareSpecular/","entry": "CompareSpecular.glb","files": 4,"bytes": 1416892,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareSpecular / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareTransmission","kind": "dir","path": "CompareTransmission/","entry": "CompareTransmission.glb","files": 4,"bytes": 365603,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareTransmission / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "CompareVolume","kind": "dir","path": "CompareVolume/","entry": "CompareVolume.glb","files": 4,"bytes": 408345,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CompareVolume / 2017 Khronos Group; 2024 Public","license": "LicenseRef-LegalMark-Khronos AND CC0-1.0"},{"name": "Corset","kind": "dir","path": "Corset/","entry": "Corset.glb","files": 3,"bytes": 13498852,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Corset / 2017 UX3D","license": "CC0-1.0"},{"name": "CubeVisibility","kind": "dir","path": "CubeVisibility/","entry": "CubeVisibility.glb","files": 3,"bytes": 11399,"source": "Khronos glTF-Sample-Assets@e124e8d8 / CubeVisibility / 2025 Khronos Group","license": "CC0-1.0"},{"name": "DiffuseTransmissionPlant","kind": "dir","path": "DiffuseTransmissionPlant/","entry": "DiffuseTransmissionPlant.glb","files": 4,"bytes": 5782103,"source": "Khronos glTF-Sample-Assets@e124e8d8 / DiffuseTransmissionPlant / 2024 Darmstadt Graphics Group GmbH; 2021 Public domain","license": "CC-BY-4.0 AND CC0-1.0"},{"name": "DiffuseTransmissionTeacup","kind": "dir","path": "DiffuseTransmissionTeacup/","entry": "DiffuseTransmissionTeacup.glb","files": 3,"bytes": 4803379,"source": "Khronos glTF-Sample-Assets@e124e8d8 / DiffuseTransmissionTeacup / 2023 Public domain","license": "CC0-1.0"},{"name": "DiffuseTransmissionTest","kind": "dir","path": "DiffuseTransmissionTest/","entry": "DiffuseTransmissionTest.glb","files": 4,"bytes": 254606,"source": "Khronos glTF-Sample-Assets@e124e8d8 / DiffuseTransmissionTest / 2025 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "DirectionalLight","kind": "dir","path": "DirectionalLight/","entry": "DirectionalLight.glb","files": 3,"bytes": 463559,"source": "Khronos glTF-Sample-Assets@e124e8d8 / DirectionalLight / 2020 Public","license": "CC0-1.0"},{"name": "DispersionTest","kind": "dir","path": "DispersionTest/","entry": "DispersionTest.glb","files": 3,"bytes": 2325481,"source": "Khronos glTF-Sample-Assets@e124e8d8 / DispersionTest / 2023 AGI","license": "CC-BY-4.0"},{"name": "EmissiveStrengthTest","kind": "dir","path": "EmissiveStrengthTest/","entry": "EmissiveStrengthTest.glb","files": 3,"bytes": 26338,"source": "Khronos glTF-Sample-Assets@e124e8d8 / EmissiveStrengthTest / 2022 AGI","license": "CC-BY-4.0"},{"name": "Fox","kind": "dir","path": "Fox/","entry": "Fox.glb","files": 4,"bytes": 184201,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Fox / 2014 Public; 2014 tomkranis; 2017 @AsoboStudio and @scurest","license": "CC0-1.0 AND CC-BY-4.0"},{"name": "GlamVelvetSofa","kind": "dir","path": "GlamVelvetSofa/","entry": "GlamVelvetSofa.glb","files": 3,"bytes": 3170306,"source": "Khronos glTF-Sample-Assets@e124e8d8 / GlamVelvetSofa / 2021 Wayfair, LLC","license": "CC-BY-4.0"},{"name": "GlassBrokenWindow","kind": "dir","path": "GlassBrokenWindow/","entry": "GlassBrokenWindow.glb","files": 3,"bytes": 1091972,"source": "Khronos glTF-Sample-Assets@e124e8d8 / GlassBrokenWindow / 2023 Wayfair","license": "CC-BY-4.0"},{"name": "GlassHurricaneCandleHolder","kind": "dir","path": "GlassHurricaneCandleHolder/","entry": "GlassHurricaneCandleHolder.glb","files": 4,"bytes": 2722396,"source": "Khronos glTF-Sample-Assets@e124e8d8 / GlassHurricaneCandleHolder / 2021 Wayfair, LLC; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "GlassVaseFlowers","kind": "dir","path": "GlassVaseFlowers/","entry": "GlassVaseFlowers.glb","files": 3,"bytes": 1829996,"source": "Khronos glTF-Sample-Assets@e124e8d8 / GlassVaseFlowers / 2023 Public","license": "CC0-1.0"},{"name": "InterpolationTest","kind": "dir","path": "InterpolationTest/","entry": "InterpolationTest.glb","files": 3,"bytes": 15499,"source": "Khronos glTF-Sample-Assets@e124e8d8 / InterpolationTest / 2017 Public","license": "CC0-1.0"},{"name": "IORTestGrid","kind": "dir","path": "IORTestGrid/","entry": "IORTestGrid.glb","files": 3,"bytes": 2636808,"source": "Khronos glTF-Sample-Assets@e124e8d8 / IORTestGrid / 2023 Public","license": "CC0-1.0"},{"name": "IridescenceAbalone","kind": "dir","path": "IridescenceAbalone/","entry": "IridescenceAbalone.glb","files": 3,"bytes": 9316390,"source": "Khronos glTF-Sample-Assets@e124e8d8 / IridescenceAbalone / 2015 Abby Crawford; 2023 Eric Chadwick","license": "CC-BY-4.0"},{"name": "IridescenceLamp","kind": "dir","path": "IridescenceLamp/","entry": "IridescenceLamp.glb","files": 3,"bytes": 4101062,"source": "Khronos glTF-Sample-Assets@e124e8d8 / IridescenceLamp / 2022 Wayfair, LLC","license": "CC-BY-4.0"},{"name": "IridescenceSuzanne","kind": "dir","path": "IridescenceSuzanne/","entry": "IridescenceSuzanne.glb","files": 3,"bytes": 515799,"source": "Khronos glTF-Sample-Assets@e124e8d8 / IridescenceSuzanne / 2022 UX3D; 2021 Pascal Schoen","license": "CC0-1.0"},{"name": "IridescentDishWithOlives","kind": "dir","path": "IridescentDishWithOlives/","entry": "IridescentDishWithOlives.glb","files": 3,"bytes": 5762785,"source": "Khronos glTF-Sample-Assets@e124e8d8 / IridescentDishWithOlives / 2020 Wayfair, LLC","license": "CC-BY-4.0"},{"name": "Lantern","kind": "dir","path": "Lantern/","entry": "Lantern.glb","files": 3,"bytes": 9571877,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Lantern / 2017 Microsoft; 2018 Frank Galligan","license": "CC0-1.0"},{"name": "LightsPunctualLamp","kind": "dir","path": "LightsPunctualLamp/","entry": "LightsPunctualLamp.glb","files": 3,"bytes": 4356823,"source": "Khronos glTF-Sample-Assets@e124e8d8 / LightsPunctualLamp / 2021 DGG","license": "CC-BY-4.0"},{"name": "LightVisibility","kind": "dir","path": "LightVisibility/","entry": "LightVisibility.glb","files": 3,"bytes": 11115,"source": "Khronos glTF-Sample-Assets@e124e8d8 / LightVisibility / 2025 Khronos Group","license": "CC0-1.0"},{"name": "MaterialsVariantsShoe","kind": "dir","path": "MaterialsVariantsShoe/","entry": "MaterialsVariantsShoe.glb","files": 3,"bytes": 7848096,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MaterialsVariantsShoe / 2021 Shopify","license": "CC-BY-4.0"},{"name": "MetalRoughSpheres","kind": "dir","path": "MetalRoughSpheres/","entry": "MetalRoughSpheres.glb","files": 3,"bytes": 11235437,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MetalRoughSpheres / 2017 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "MetalRoughSpheresNoTextures","kind": "dir","path": "MetalRoughSpheresNoTextures/","entry": "MetalRoughSpheresNoTextures.glb","files": 3,"bytes": 299067,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MetalRoughSpheresNoTextures / 2019 Public","license": "CC0-1.0"},{"name": "MorphPrimitivesTest","kind": "dir","path": "MorphPrimitivesTest/","entry": "MorphPrimitivesTest.glb","files": 3,"bytes": 68734,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MorphPrimitivesTest / 2018 ft-lab; 2020 Frank Galligan","license": "CC-BY-4.0"},{"name": "MorphStressTest","kind": "dir","path": "MorphStressTest/","entry": "MorphStressTest.glb","files": 3,"bytes": 592506,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MorphStressTest / 2021 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "MosquitoInAmber","kind": "dir","path": "MosquitoInAmber/","entry": "MosquitoInAmber.glb","files": 3,"bytes": 24245256,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MosquitoInAmber / 2018 Sketchfab; 2019 Sketchfab","license": "CC-BY-4.0"},{"name": "MultiUVTest","kind": "dir","path": "MultiUVTest/","entry": "MultiUVTest.glb","files": 4,"bytes": 57983,"source": "Khronos glTF-Sample-Assets@e124e8d8 / MultiUVTest / 2017 Hilo 3D; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "NegativeScaleTest","kind": "dir","path": "NegativeScaleTest/","entry": "NegativeScaleTest.glb","files": 3,"bytes": 79637,"source": "Khronos glTF-Sample-Assets@e124e8d8 / NegativeScaleTest / 2023 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "NodePerformanceTest","kind": "dir","path": "NodePerformanceTest/","entry": "NodePerformanceTest.glb","files": 3,"bytes": 37995279,"source": "Khronos glTF-Sample-Assets@e124e8d8 / NodePerformanceTest / 2024 Public","license": "CC0-1.0"},{"name": "NodeVisibilityTest","kind": "dir","path": "NodeVisibilityTest/","entry": "NodeVisibilityTest.glb","files": 3,"bytes": 34450,"source": "Khronos glTF-Sample-Assets@e124e8d8 / NodeVisibilityTest / 2025 Public","license": "CC0-1.0"},{"name": "NormalTangentMirrorTest","kind": "dir","path": "NormalTangentMirrorTest/","entry": "NormalTangentMirrorTest.glb","files": 3,"bytes": 1584554,"source": "Khronos glTF-Sample-Assets@e124e8d8 / NormalTangentMirrorTest / 2018 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "NormalTangentTest","kind": "dir","path": "NormalTangentTest/","entry": "NormalTangentTest.glb","files": 3,"bytes": 1807064,"source": "Khronos glTF-Sample-Assets@e124e8d8 / NormalTangentTest / 2018 Analytical Graphics, Inc.","license": "CC0-1.0"},{"name": "OrientationTest","kind": "dir","path": "OrientationTest/","entry": "OrientationTest.glb","files": 3,"bytes": 54425,"source": "Khronos glTF-Sample-Assets@e124e8d8 / OrientationTest / 2017 Unknown","license": "CC-BY-4.0"},{"name": "PointLightIntensityTest","kind": "dir","path": "PointLightIntensityTest/","entry": "PointLightIntensityTest.glb","files": 3,"bytes": 39747,"source": "Khronos glTF-Sample-Assets@e124e8d8 / PointLightIntensityTest / 2025 Public","license": "CC0-1.0"},{"name": "PotOfCoals","kind": "dir","path": "PotOfCoals/","entry": "PotOfCoals.glb","files": 4,"bytes": 4711891,"source": "Khronos glTF-Sample-Assets@e124e8d8 / PotOfCoals / 2023 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "PotOfCoalsAnimationPointer","kind": "dir","path": "PotOfCoalsAnimationPointer/","entry": "PotOfCoalsAnimationPointer.glb","files": 4,"bytes": 6343963,"source": "Khronos glTF-Sample-Assets@e124e8d8 / PotOfCoalsAnimationPointer / 2024 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "RecursiveSkeletons","kind": "dir","path": "RecursiveSkeletons/","entry": "RecursiveSkeletons.glb","files": 3,"bytes": 576641,"source": "Khronos glTF-Sample-Assets@e124e8d8 / RecursiveSkeletons / 2017 Cesium","license": "CC-BY-4.0"},{"name": "RiggedFigure","kind": "dir","path": "RiggedFigure/","entry": "RiggedFigure.glb","files": 3,"bytes": 64033,"source": "Khronos glTF-Sample-Assets@e124e8d8 / RiggedFigure / 2017 Cesium","license": "CC-BY-4.0"},{"name": "RiggedSimple","kind": "dir","path": "RiggedSimple/","entry": "RiggedSimple.glb","files": 3,"bytes": 29055,"source": "Khronos glTF-Sample-Assets@e124e8d8 / RiggedSimple / 2017 Cesium","license": "CC-BY-4.0"},{"name": "ScatterAnemone","kind": "dir","path": "ScatterAnemone/","entry": "ScatterAnemone.glb","files": 3,"bytes": 6986463,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ScatterAnemone / 2026 Eric Chadwick","license": "CC-BY-4.0"},{"name": "ScatteringSkull","kind": "dir","path": "ScatteringSkull/","entry": "ScatteringSkull.glb","files": 3,"bytes": 8967228,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ScatteringSkull / 2025 Public","license": "CC0-1.0"},{"name": "ScatterPlant","kind": "dir","path": "ScatterPlant/","entry": "ScatterPlant.glb","files": 4,"bytes": 9432828,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ScatterPlant / 2024 Darmstadt Graphics Group GmbH; 2021 Public domain","license": "CC-BY-4.0 AND CC0-1.0"},{"name": "ScatterTest","kind": "dir","path": "ScatterTest/","entry": "ScatterTest.glb","files": 4,"bytes": 186466,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ScatterTest / 2025 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "SheenChair","kind": "dir","path": "SheenChair/","entry": "SheenChair.glb","files": 3,"bytes": 4136431,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SheenChair / 2020 Wayfair, LLC","license": "CC0-1.0"},{"name": "SheenTestGrid","kind": "dir","path": "SheenTestGrid/","entry": "SheenTestGrid.glb","files": 3,"bytes": 1849832,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SheenTestGrid / 2023 Public","license": "CC0-1.0"},{"name": "SheenWoodLeatherSofa","kind": "dir","path": "SheenWoodLeatherSofa/","entry": "SheenWoodLeatherSofa.glb","files": 4,"bytes": 10132343,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SheenWoodLeatherSofa / 2024 Darmstadt Graphics Group GmbH; 2021 Public domain","license": "CC-BY-4.0 AND CC0-1.0"},{"name": "SimpleInstancing","kind": "dir","path": "SimpleInstancing/","entry": "SimpleInstancing.glb","files": 3,"bytes": 15934,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SimpleInstancing / 2023 Public","license": "CC0-1.0"},{"name": "SpecGlossVsMetalRough","kind": "dir","path": "SpecGlossVsMetalRough/","entry": "SpecGlossVsMetalRough.glb","files": 3,"bytes": 10000185,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SpecGlossVsMetalRough / 2017 Microsoft","license": "CC-BY-4.0"},{"name": "SpecularSilkPouf","kind": "dir","path": "SpecularSilkPouf/","entry": "SpecularSilkPouf.glb","files": 3,"bytes": 4647943,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SpecularSilkPouf / 2023 Copyright 2023 Wayfair, LLC","license": "CC-BY-4.0"},{"name": "SpecularTest","kind": "dir","path": "SpecularTest/","entry": "SpecularTest.glb","files": 3,"bytes": 240090,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SpecularTest / 2021 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "SunglassesKhronos","kind": "dir","path": "SunglassesKhronos/","entry": "SunglassesKhronos.glb","files": 4,"bytes": 398993,"source": "Khronos glTF-Sample-Assets@e124e8d8 / SunglassesKhronos / 2024 Darmstadt Graphics Group GmbH; 2015 Khronos Group; 2017 Khronos Group","license": "CC-BY-4.0 AND LicenseRef-LegalMark-Khronos"},{"name": "TextureCoordinateTest","kind": "dir","path": "TextureCoordinateTest/","entry": "TextureCoordinateTest.glb","files": 3,"bytes": 22376,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TextureCoordinateTest / 2017 Analytical Graphics, Inc.","license": "CC0-1.0"},{"name": "TextureEncodingTest","kind": "dir","path": "TextureEncodingTest/","entry": "TextureEncodingTest.glb","files": 3,"bytes": 30183,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TextureEncodingTest / 2017 Public","license": "CC0-1.0"},{"name": "TextureLinearInterpolationTest","kind": "dir","path": "TextureLinearInterpolationTest/","entry": "TextureLinearInterpolationTest.glb","files": 3,"bytes": 21998,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TextureLinearInterpolationTest / 2017 Public","license": "CC0-1.0"},{"name": "TextureSettingsTest","kind": "dir","path": "TextureSettingsTest/","entry": "TextureSettingsTest.glb","files": 3,"bytes": 58619,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TextureSettingsTest / 2017 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "TextureTransformMultiTest","kind": "dir","path": "TextureTransformMultiTest/","entry": "TextureTransformMultiTest.glb","files": 3,"bytes": 406623,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TextureTransformMultiTest / 2020 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "ToyCar","kind": "dir","path": "ToyCar/","entry": "ToyCar.glb","files": 3,"bytes": 5431018,"source": "Khronos glTF-Sample-Assets@e124e8d8 / ToyCar / 2020 Public","license": "CC0-1.0"},{"name": "TrafficCone","kind": "dir","path": "TrafficCone/","entry": "TrafficCone.glb","files": 4,"bytes": 1946779,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TrafficCone / 2024 hinndia; 2020 PolyHaven","license": "CC-BY-4.0 AND CC0-1.0"},{"name": "TransmissionOrderTest","kind": "dir","path": "TransmissionOrderTest/","entry": "TransmissionOrderTest.glb","files": 3,"bytes": 2324266,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TransmissionOrderTest / 2025 Public; 2021 Public","license": "CC0-1.0"},{"name": "TransmissionRoughnessTest","kind": "dir","path": "TransmissionRoughnessTest/","entry": "TransmissionRoughnessTest.glb","files": 3,"bytes": 412960,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TransmissionRoughnessTest / 2021 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "TransmissionTest","kind": "dir","path": "TransmissionTest/","entry": "TransmissionTest.glb","files": 3,"bytes": 1481651,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TransmissionTest / 2020 Public","license": "CC0-1.0"},{"name": "TransmissionThinwallTestGrid","kind": "dir","path": "TransmissionThinwallTestGrid/","entry": "TransmissionThinwallTestGrid.glb","files": 3,"bytes": 1197202,"source": "Khronos glTF-Sample-Assets@e124e8d8 / TransmissionThinwallTestGrid / 2023 Public","license": "CC0-1.0"},{"name": "Unicode❤♻Test","kind": "dir","path": "Unicode❤♻Test/","entry": "Unicode❤♻Test.glb","files": 3,"bytes": 13199,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Unicode❤♻Test / 2017 Public","license": "CC0-1.0"},{"name": "UnlitTest","kind": "dir","path": "UnlitTest/","entry": "UnlitTest.glb","files": 3,"bytes": 20148,"source": "Khronos glTF-Sample-Assets@e124e8d8 / UnlitTest / 2019 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "USDShaderBallForGltf","kind": "dir","path": "USDShaderBallForGltf/","entry": "USDShaderBallForGltf.glb","files": 3,"bytes": 1338149,"source": "Khronos glTF-Sample-Assets@e124e8d8 / USDShaderBallForGltf / 2026 Eric Chadwick","license": "CC-BY-4.0"},{"name": "VertexColorTest","kind": "dir","path": "VertexColorTest/","entry": "VertexColorTest.glb","files": 3,"bytes": 41448,"source": "Khronos glTF-Sample-Assets@e124e8d8 / VertexColorTest / 2018 Analytical Graphics, Inc.","license": "CC-BY-4.0"},{"name": "WaterBottle","kind": "dir","path": "WaterBottle/","entry": "WaterBottle.glb","files": 3,"bytes": 8974237,"source": "Khronos glTF-Sample-Assets@e124e8d8 / WaterBottle / 2017 Public","license": "CC0-1.0"},{"name": "XmpMetadataRoundedCube","kind": "dir","path": "XmpMetadataRoundedCube/","entry": "XmpMetadataRoundedCube.glb","files": 3,"bytes": 121813,"source": "Khronos glTF-Sample-Assets@e124e8d8 / XmpMetadataRoundedCube / 2021 Adam Morris","license": "CC-BY-4.0"}]}}}</script>
-<script>
-(function () {
-  const data = JSON.parse(document.getElementById('site-data').textContent);
-  const t = data.totals;
-  document.getElementById('stats').textContent =
-    `${t.series} 系列 · ${t.types} 类型 · ${t.resources} 资源 · ${t.files.toLocaleString()} 文件 · ${fmt(t.bytes)} · 更新 ${data.updated}`;
+<script type="module">
+import './vendor/babylon-viewer/babylon-viewer.esm.min.js';
 
-  let s = null, y = null;
-  const $ = id => document.getElementById(id);
+const D = JSON.parse(document.getElementById('site-data').textContent);
+const $ = id => document.getElementById(id);
+const fmt = n => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(1) + ' MB';
+const BIG = 20 * 1048576;
 
-  function fmt(n) {
-    if (n < 1024) return n + ' B';
-    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
-    return (n / 1048576).toFixed(1) + ' MB';
-  }
-  function btn(label, meta, cls, fn) {
-    const b = document.createElement('button');
-    b.className = 'item' + (cls ? ' ' + cls : '');
-    b.innerHTML = '<span>' + label + '</span><span class="meta">' + meta + '</span>';
-    b.onclick = fn;
-    return b;
-  }
-  function empty(el, msg) { el.innerHTML = '<div class="empty" data-u32-name="div-6">' + msg + '</div>'; }
+$('stats').textContent = D.totals.resources + ' 资源 · ' + D.totals.files + ' 文件 · ' + fmt(D.totals.bytes) + ' · 更新 ' + D.updated;
 
-  function renderSeries() {
-    const el = $('series'); el.innerHTML = '';
-    for (const name of Object.keys(data.tree)) {
-      const types = data.tree[name];
-      const files = Object.values(types).flat().reduce((a, r) => a + r.files, 0);
-      const bytes = Object.values(types).flat().reduce((a, r) => a + r.bytes, 0);
-      el.appendChild(btn(name, Object.keys(types).length + ' 类型 · ' + files.toLocaleString() + ' 文件 · ' + fmt(bytes),
-        s === name ? 'active' : '', () => { s = name; y = null; renderSeries(); renderTypes(); renderResources(); $('detail').innerHTML = ''; }));
-    }
+const items = [];
+for (const s in D.tree) for (const y in D.tree[s]) for (const r of D.tree[s][y])
+  items.push(Object.assign({}, r, {url: 'assets/' + s + '/' + y + '/' + (r.path||'') + (r.entry||''), s, y}));
+items.sort((a, b) => a.name.localeCompare(b.name));
+const byName = Object.fromEntries(items.map(r => [r.name, r]));
+
+let q = '', cur = null, skipBig = false;
+
+function hi(text){
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  const safe = esc(text);
+  if (i < 0) return safe;
+  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hue(s){ let h = 0; for (let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) % 360; return h; }
+
+function render(){
+  const list = items.filter(r => !q || (r.name + ' ' + r.source + ' ' + r.license + ' ' + r.entry).toLowerCase().includes(q.toLowerCase()));
+  $('n').textContent = list.length;
+  if (!list.length){ $('resources').innerHTML = '<div class="none">没有匹配「' + esc(q) + '」的资源</div>'; return; }
+  $('resources').innerHTML = list.map(r => {
+    const h = hue(r.name);
+    return '<button class="row' + (cur && cur.name === r.name ? ' on' : '') + '" data-n="' + esc(r.name) + '">'
+      + '<span class="dot" style="background:linear-gradient(140deg,hsl(' + h + ',72%,56%),hsl(' + ((h+46)%360) + ',78%,60%))">' + esc(r.name.slice(0,2).toUpperCase()) + '</span>'
+      + '<span><span class="nm">' + hi(r.name) + '</span><span class="sub">' + esc(r.entry) + '</span></span>'
+      + '<span class="sz">' + fmt(r.bytes) + '</span></button>';
+  }).join('');
+}
+
+/* ── viewer wiring ── */
+const viewer = $('viewer');
+let inspectorOn = false;
+
+function viewerReady(){ return viewer.viewerDetails && viewer.viewerDetails.scene; }
+
+viewer.addEventListener('viewerready', () => {
+  $('canvas-wrap').classList.remove('loading');
+  $('prog-bar').style.width = '100%';
+  setTimeout(() => { $('prog-bar').style.width = '0'; }, 400);
+  if (inspectorOn) showInspector();
+});
+
+viewer.addEventListener('loadstart', e => {
+  $('canvas-wrap').classList.add('loading');
+  $('prog-bar').style.width = '5%';
+});
+viewer.addEventListener('progress', e => {
+  const p = e.detail && e.detail.lengthComputable ? Math.round(e.detail.loaded / e.detail.total * 100) : null;
+  if (p) $('prog-bar').style.width = Math.max(5, p) + '%';
+});
+viewer.addEventListener('error', e => {
+  $('canvas-wrap').classList.remove('loading');
+  $('ph-title').textContent = '加载失败';
+  $('ph-sub').textContent = String(e.detail && e.detail.message || e.message || '未知错误');
+});
+
+let inspectorToken = null;
+function loadInspectorScript(){
+  return new Promise((res, rej) => {
+    if (window.BabylonInspector) return res();
+    const s = document.createElement('script');
+    s.src = './vendor/babylon-inspector.js';
+    s.onload = res;
+    s.onerror = () => rej(new Error('inspector 加载失败'));
+    document.head.appendChild(s);
+  });
+}
+/* viewer bundle 与 inspector bundle 各自带一份 babylon core（双 core），
+   inspector 按鸭子类型读 scene 上的 observable；viewer 精简裁掉了部分，
+   这里补齐 stub，否则 Scene Explorer 组件崩溃。
+   注意：inspector 首次挂载偶发时序竞争（读 ppm 早于 shim 生效的缓存），
+   ShowInspector 后检测到错误卡时自动重试一次即可恢复 */
+function shimSceneForInspector(scene){
+  const stubObs = () => ({ add(){ return { remove(){} }; }, remove(){}, notifyObservers(){}, notifyObserversWithEvent(){} });
+  ['onActiveCameraChanged','onAfterAnimationsObservable','onAfterRenderObservable','onAnimationGroupRemovedObservable',
+   'onBeforeRenderObservable','onCameraRemovedObservable','onDisposeObservable','onEffectLayerRemovedObservable',
+   'onFrameGraphRemovedObservable','onKeyboardObservable','onLightRemovedObservable','onMaterialRemovedObservable',
+   'onMeshRemovedObservable','onNewAnimationGroupAddedObservable','onNewCameraAddedObservable','onNewEffectLayerAddedObservable',
+   'onNewFrameGraphAddedObservable','onNewLightAddedObservable','onNewMaterialAddedObservable','onNewMeshAddedObservable',
+   'onNewParticleSystemAddedObservable','onNewPostProcessAddedObservable','onNewSkeletonAddedObservable',
+   'onNewSpriteManagerAddedObservable','onNewTextureAddedObservable','onNewTransformNodeAddedObservable',
+   'onParticleSystemRemovedObservable','onPointerObservable','onPostProcessRemovedObservable','onPrePointerObservable',
+   'onSkeletonRemovedObservable','onSpriteManagerRemovedObservable','onTextureRemovedObservable','onTransformNodeRemovedObservable'
+  ].forEach(n => { if (!scene[n]) scene[n] = stubObs(); });
+  if (!scene.postProcessRenderPipelineManager) {
+    scene.postProcessRenderPipelineManager = { supportedPipelines: [], onNewPipelineAddedObservable: stubObs(), onPipelineRemovedObservable: stubObs() };
   }
-  function renderTypes() {
-    const el = $('types'); el.innerHTML = '';
-    if (!s) return empty(el, '请先选择系列');
-    for (const name of Object.keys(data.tree[s])) {
-      const rs = data.tree[s][name];
-      const files = rs.reduce((a, r) => a + r.files, 0);
-      const bytes = rs.reduce((a, r) => a + r.bytes, 0);
-      el.appendChild(btn(name, rs.length + ' 资源 · ' + files.toLocaleString() + ' 文件 · ' + fmt(bytes),
-        y === name ? 'active' : '', () => { y = name; renderTypes(); renderResources(); $('detail').innerHTML = ''; }));
-    }
+}
+async function showInspector(){
+  const vd = viewerReady();
+  if (!vd) return;
+  try {
+    await loadInspectorScript();
+    shimSceneForInspector(vd.scene);
+    inspectorToken = window.BabylonInspector.ShowInspector(vd.scene, {});
+    /* 时序竞争自愈：inspector 的 Scene Explorer 偶发在 shim 读取前解构 ppm 引用，
+       出现 "Something went wrong" 错误卡；dispose 后重开一次即恢复 */
+    setTimeout(() => {
+      const broken = [...document.querySelectorAll('div')].some(d => d.textContent === 'Something went wrong');
+      if (broken && inspectorToken) {
+        inspectorToken.dispose();
+        shimSceneForInspector(vd.scene);
+        inspectorToken = window.BabylonInspector.ShowInspector(vd.scene, {});
+      }
+    }, 4000);
+  } catch (err) {
+    $('ph-title').textContent = 'Inspector 加载失败';
+    $('ph-sub').textContent = err.message;
   }
-  function renderResources() {
-    const el = $('resources'); el.innerHTML = '';
-    if (!s || !y) return empty(el, '请先选择资源类型');
-    for (const r of data.tree[s][y]) {
-      el.appendChild(btn(r.name, r.kind + ' · ' + r.files.toLocaleString() + ' 文件 · ' + fmt(r.bytes) + (r.entry ? ' · ' + r.entry : ''),
-        '', () => showDetail(r)));
-    }
+}
+function hideInspector(){
+  if (inspectorToken) { inspectorToken.dispose(); inspectorToken = null; }
+}
+
+$('btn-inspector').onclick = () => {
+  inspectorOn = !inspectorOn;
+  $('btn-inspector').classList.toggle('on', inspectorOn);
+  inspectorOn ? showInspector() : hideInspector();
+};
+
+/* ── glb JSON viewer ── */
+async function loadGlbJson(url){
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const buf = new Uint8Array(await resp.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('不是 glb（magic 不符）');
+  const chunkLen = dv.getUint32(12, true);
+  const chunkType = dv.getUint32(16, true);
+  if (chunkType !== 0x4E4F534A) throw new Error('首 chunk 不是 JSON');
+  const text = new TextDecoder().decode(buf.subarray(20, 20 + chunkLen));
+  return JSON.parse(text);
+}
+
+function jsonTree(obj, key){
+  const wrap = document.createElement('div');
+  wrap.className = 'jrow';
+  if (obj === null || typeof obj !== 'object'){
+    wrap.innerHTML = (key !== undefined ? '<span class="k">' + esc(key) + '</span>: ' : '') + '<span class="v">' + esc(JSON.stringify(obj)) + '</span>';
+    return wrap;
   }
-  function showDetail(r) {
-    const url = '/assets/' + s + '/' + y + '/' + (r.path || '') + (r.entry || '');
-    $('detail').innerHTML = '<h3>' + r.name + '</h3><code>' + url + '</code>' +
-      '<div data-u32-name="div-7">' + r.files.toLocaleString() + ' 文件 · ' + fmt(r.bytes) + ' · source: ' + r.source + ' · license: ' + r.license + '</div>' +
-      '<button class="copy" id="copy">复制路径</button>';
-    $('copy').onclick = () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(url);
-      else { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      $('copy').textContent = '已复制';
-    };
+  const isArr = Array.isArray(obj);
+  const keys = isArr ? obj.map((_, i) => i) : Object.keys(obj);
+  const head = document.createElement('div');
+  head.className = 'jtoggle';
+  const summary = key !== undefined
+    ? '<span class="k">' + esc(key) + '</span> <span class="v">' + (isArr ? '[' + keys.length + ']' : '{' + keys.length + '}') + '</span>'
+    : '<span class="v">' + (isArr ? '[' + keys.length + ']' : '{' + keys.length + '}') + '</span>';
+  head.innerHTML = summary;
+  const kids = document.createElement('div');
+  kids.className = 'jkids';
+  for (const k of keys) kids.appendChild(jsonTree(obj[k], isArr ? undefined : k));
+  head.onclick = () => { kids.classList.toggle('hidden'); head.classList.toggle('closed'); };
+  wrap.appendChild(head); wrap.appendChild(kids);
+  return wrap;
+}
+
+function showJson(data){
+  const body = $('jbody');
+  body.innerHTML = '';
+  if (data.extensionsUsed && data.extensionsUsed.length){
+    const ext = document.createElement('div');
+    ext.className = 'jrow';
+    ext.innerHTML = '<span class="ext">extensionsUsed (' + data.extensionsUsed.length + '): ' + data.extensionsUsed.map(esc).join(', ') + '</span><hr style="border:0;border-top:1px solid var(--line);margin:8px 0">';
+    body.appendChild(ext);
   }
-  renderSeries(); renderTypes(); renderResources();
-})();
+  body.appendChild(jsonTree(data));
+  $('jt').textContent = 'glb JSON · ' + cur.name;
+  $('jmask').classList.add('show');
+  window.__glbJson = data;
+}
+$('btn-json').onclick = async () => {
+  if (!cur) return;
+  $('jt').textContent = 'glb JSON · 加载中…';
+  $('jmask').classList.add('show');
+  try { showJson(await loadGlbJson(cur.url)); }
+  catch (err) { $('jbody').innerHTML = '<div class="jerr">' + esc(err.message) + '</div>'; $('jt').textContent = 'glb JSON'; }
+};
+$('jclose').onclick = () => $('jmask').classList.remove('show');
+$('jmask').addEventListener('click', e => { if (e.target === $('jmask')) $('jmask').classList.remove('show'); });
+$('jcopy').onclick = () => {
+  if (window.__glbJson && navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(window.__glbJson, null, 2));
+};
+
+/* ── big file confirm ── */
+let pendingPick = null;
+function maybeLoad(r){
+  if (r.bytes > BIG && !skipBig){
+    pendingPick = r;
+    $('cf-title').textContent = r.name + ' · ' + fmt(r.bytes);
+    $('cf-msg').textContent = '该模型超过 20MB，加载可能需要一些时间。';
+    $('confirm').classList.add('show');
+    return;
+  }
+  doLoad(r);
+}
+$('cf-yes').onclick = () => {
+  if ($('cf-skip').checked) skipBig = true;
+  $('confirm').classList.remove('show');
+  if (pendingPick) doLoad(pendingPick);
+  pendingPick = null;
+};
+$('cf-no').onclick = () => { $('confirm').classList.remove('show'); pendingPick = null; };
+
+/* ── load model ── */
+function doLoad(r){
+  cur = r;
+  render();
+  $('canvas-wrap').classList.add('active');
+  $('rail').hidden = false;
+  viewer.setAttribute('source', r.url);
+  $('crumb').textContent = r.s + ' / ' + r.y + ' / ' + r.name;
+  $('badge').textContent = r.license;
+  $('ph').style.display = 'none';
+  renderDock(r);
+  history.replaceState(null, '', '#' + r.y + '/' + r.name);
+}
+
+function renderDock(r){
+  $('detail').innerHTML =
+    '<div class="dock-top"><span class="t">' + esc(r.name) + '</span><span class="m">' + esc(r.kind) + ' · ' + r.files + ' files · ' + fmt(r.bytes) + '</span>'
+    + '<span class="spacer"></span>'
+    + '<button class="btn" id="cp">复制路径</button>'
+    + '<a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">打开 glb ↗</a></div>'
+    + '<div class="pathline"><code>' + esc(r.url) + '</code></div>'
+    + '<div class="meta"><div><span>许可</span><b>' + esc(r.license) + '</b></div>'
+    + '<div><span>来源 / 作者</span><b>' + esc(r.source.split(' / ').slice(2).join(' / ')) + '</b></div>'
+    + '<div><span>类型</span><b>' + esc(r.kind) + '</b></div>'
+    + '<div><span>入口</span><b>' + esc(r.entry) + '</b></div></div>';
+  $('cp').onclick = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(location.origin + location.pathname + r.url);
+    $('cp').textContent = '已复制'; setTimeout(() => { $('cp').textContent = '复制路径'; }, 1200);
+  };
+}
+
+/* ── interactions ── */
+$('resources').addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (row) maybeLoad(byName[row.dataset.n]);
+});
+$('q').addEventListener('input', e => { q = e.target.value.trim(); render(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('q')){ e.preventDefault(); $('q').focus(); }
+  if (e.key === 'Escape'){ $('jmask').classList.remove('show'); $('confirm').classList.remove('show'); }
+});
+$('fold').onclick = () => $('app').classList.toggle('folded');
+
+/* ── hash routing: #/<类型>/<资源名> ── */
+function fromHash(){
+  const m = decodeURIComponent(location.hash).match(/^#\/?([^/]+)\/(.+)$/);
+  if (!m) return;
+  const r = byName[m[2]] || items.find(x => x.y === m[1] && x.name === m[2]);
+  if (r) doLoad(r);
+}
+window.addEventListener('hashchange', fromHash);
+
+render();
+fromHash();
 </script>
 </body>
 </html>

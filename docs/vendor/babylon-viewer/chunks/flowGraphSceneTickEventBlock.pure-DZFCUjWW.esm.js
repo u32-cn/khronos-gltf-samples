@@ -1,0 +1,85 @@
+import { d as FlowGraphEventBlock } from './KHR_interactivity.pure-zMWb0AAZ.esm.js';
+import { d as RichTypeNumber, c as RichTypeString } from './declarationMapper-CAhxt6ij.esm.js';
+import { f as RegisterClass } from './index-YUUNvd9r.esm.js';
+import './objectModelMapping-Cebpxk0j.esm.js';
+import './spotLight.pure-dtscQWby.esm.js';
+
+/** This file must only contain pure code and pure imports */
+/** Event source key used to build this block's event reference. */
+const EventKey = "sceneTick";
+/**
+ * Block that triggers on scene tick (before each render).
+ */
+class FlowGraphSceneTickEventBlock extends FlowGraphEventBlock {
+    /** @returns the shared scene-tick event key */
+    get eventKey() {
+        return EventKey;
+    }
+    /**
+     * Creates a scene tick event block.
+     * @param config optional clock behavior
+     */
+    constructor(config) {
+        super(config);
+        this.type = "SceneBeforeRender" /* FlowGraphEventType.SceneBeforeRender */;
+        this.timeSinceStart = this.registerDataOutput("timeSinceStart", RichTypeNumber, config?.useFirstTickAsStart ? NaN : 0);
+        this.deltaTime = this.registerDataOutput("deltaTime", RichTypeNumber, config?.useFirstTickAsStart ? NaN : 0);
+        this.eventRef = this.registerDataOutput("event", RichTypeString);
+    }
+    _updateOutputs(context) {
+        this.eventRef.setValue(context.getEventReference(EventKey), context);
+    }
+    /**
+     * @internal
+     */
+    _preparePendingTasks(_context) {
+        // no-op
+    }
+    /**
+     * @internal
+     */
+    _executeEvent(context, payload) {
+        if (this.config?.useFirstTickAsStart) {
+            const firstTick = context._getGlobalContextVariable("firstTickPayload", payload);
+            context._setGlobalContextVariable("firstTickPayload", firstTick);
+            // The scene counter advances after dispatch; elapsed time uses the current tick's interval instead of the first one.
+            const elapsedTime = payload.timeSinceStart - firstTick.timeSinceStart + payload.deltaTime - firstTick.deltaTime;
+            this.timeSinceStart.setValue(payload === firstTick ? 0 : elapsedTime, context);
+            this.deltaTime.setValue(payload === firstTick ? NaN : payload.deltaTime, context);
+        }
+        else {
+            this.timeSinceStart.setValue(payload.timeSinceStart, context);
+            this.deltaTime.setValue(payload.deltaTime, context);
+        }
+        this.eventRef.setValue(context.getEventReference(EventKey), context);
+        this._execute(context);
+        return true;
+    }
+    /**
+     * @internal
+     */
+    _cancelPendingTasks(_context) {
+        // no-op
+    }
+    /**
+     * @returns class name of the block.
+     */
+    getClassName() {
+        return "FlowGraphSceneTickEventBlock" /* FlowGraphBlockNames.SceneTickEvent */;
+    }
+}
+let _Registered = false;
+/**
+ * Register side effects for flowGraphSceneTickEventBlock.
+ * Safe to call multiple times; only the first call has an effect.
+ */
+function RegisterFlowGraphSceneTickEventBlock() {
+    if (_Registered) {
+        return;
+    }
+    _Registered = true;
+    RegisterClass("FlowGraphSceneTickEventBlock" /* FlowGraphBlockNames.SceneTickEvent */, FlowGraphSceneTickEventBlock);
+}
+
+export { FlowGraphSceneTickEventBlock, RegisterFlowGraphSceneTickEventBlock };
+//# sourceMappingURL=flowGraphSceneTickEventBlock.pure-DZFCUjWW.esm.js.map
