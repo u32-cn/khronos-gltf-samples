@@ -1,0 +1,35 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T09:51:30Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "AnimationPointerUVs.glb",
+        "type": "file",
+        "sizeBytes": 7980492,
+        "mtime": "2026-11-27T03:30:23Z"
+      },
+      {
+        "name": "LICENSE-CC-BY-4.0.txt",
+        "type": "file",
+        "sizeBytes": 13034,
+        "mtime": "2026-11-27T03:30:24Z"
+      },
+      {
+        "name": "README.md",
+        "type": "file",
+        "sizeBytes": 4831,
+        "mtime": "2026-11-27T03:30:24Z"
+      }
+    ]
+  }
+}

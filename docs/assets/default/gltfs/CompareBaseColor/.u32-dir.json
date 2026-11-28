@@ -1,0 +1,41 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T09:51:30Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "CompareBaseColor.glb",
+        "type": "file",
+        "sizeBytes": 1507816,
+        "mtime": "2026-11-27T03:33:27Z"
+      },
+      {
+        "name": "LICENSE-CC0-1.0.txt",
+        "type": "file",
+        "sizeBytes": 6533,
+        "mtime": "2026-11-27T03:33:28Z"
+      },
+      {
+        "name": "LICENSE-LicenseRef-LegalMark-Khronos.txt",
+        "type": "file",
+        "sizeBytes": 589,
+        "mtime": "2026-11-27T03:33:28Z"
+      },
+      {
+        "name": "README.md",
+        "type": "file",
+        "sizeBytes": 1490,
+        "mtime": "2026-11-27T03:33:28Z"
+      }
+    ]
+  }
+}

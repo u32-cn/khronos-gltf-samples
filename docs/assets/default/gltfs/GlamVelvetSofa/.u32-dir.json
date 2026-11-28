@@ -1,0 +1,35 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T09:51:30Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "GlamVelvetSofa.glb",
+        "type": "file",
+        "sizeBytes": 3149844,
+        "mtime": "2026-11-27T03:34:10Z"
+      },
+      {
+        "name": "LICENSE-CC-BY-4.0.txt",
+        "type": "file",
+        "sizeBytes": 13034,
+        "mtime": "2026-11-27T03:34:11Z"
+      },
+      {
+        "name": "README.md",
+        "type": "file",
+        "sizeBytes": 7428,
+        "mtime": "2026-11-27T03:34:11Z"
+      }
+    ]
+  }
+}

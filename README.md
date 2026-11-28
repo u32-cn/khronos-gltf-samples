@@ -7,39 +7,39 @@
 ## 快速使用
 
 ```text
-GET https://khronos-gltf-samples.u32.cn/assets/index.json
-→ 按 index 字段逐级下钻到 assets/default/gltfs/index.json
-→ 资源 URL：
-  https://khronos-gltf-samples.u32.cn/assets/default/gltfs/<资源名>/<资源名>.glb
+GET https://khronos-gltf-samples.u32.cn/assets/.u32-dir.json
+→ 逐级取子目录的 .u32-dir.json 下钻（assets/default/gltfs/ 下每个子目录 = 一个资源）
+→ 子目录内 .u32-earth-assets.json 给出挂接对象（type: CzmModelPrimitive，objJson.url 指向 .glb）
+→ 资源 URL：https://khronos-gltf-samples.u32.cn/assets/default/gltfs/<资源名>/<资源名>.glb
 ```
 
-本地可直接双击 `docs/index.html` 打开浏览页（索引数据已内嵌，不依赖网络）。
+格式规范全文：u32-earth `docs/dev/data-formats/asset-library.md`。
 
 ## 特性
 
-- **三级索引**：系列 → 资源类型 → 资源，每级目录各存一份 `index.json`，不合并成总表
+- **无索引文件**：目录发现走标准清单 `.u32-dir.json`（`u32-ls gen-dir-listing docs/assets --deep` 生成）；模型是普通目录 + .glb 文件，读取端按扩展名判型（CzmModelPrimitive），**不需要任何自述文件**
 - 仅收录 `CC0-1.0` / `CC-BY-4.0`（可附带 `LicenseRef-LegalMark-*` 商标声明）的模型，不含 NC / ND / EULA / 自定义限制许可
-- 逐资源保留上游 `README.md` 与对应许可证文本，第 3 级索引的 `source` 含作者、`license` 为 SPDX 表达式
+- 逐资源保留上游 `README.md` 与对应许可证文本；上游来源在自述文件的 `meta.description`，许可为 SPDX 表达式在 entry 的 `description`
 - 站点零 CDN、零构建、无后端；资源按原路径静态发布
 
-## 层级规则
+## 目录规则
 
 ```text
 docs/assets/
-├── index.json                 # 第1级：系列清单
+├── .u32-dir.json                # 静态目录清单（u32-ls gen-dir-listing 生成）
 └── default/
-    ├── index.json             # 第2级：资源类型清单
+    ├── .u32-dir.json
     └── gltfs/
-        ├── index.json         # 第3级：资源清单
-        └── <模型名>/
+        ├── .u32-dir.json
+        └── <模型名>/            # 普通目录
+            ├── .u32-dir.json
             ├── <模型名>.glb
             ├── README.md
             └── LICENSE-*.txt
 ```
 
-- `files` / `bytes` 从磁盘实算，**不含任何 `index.json` 文件本身**
-- `entry` 指向目录内 `.glb`；`path` 为相对目录名
-- `source` 无法确证的写 `"未标注"`；本仓库所有资源均标注了上游来源
+- 新增模型后必须重新执行 `u32-ls gen-dir-listing docs/assets --deep`
+- 模型目录无自述文件（`.u32-earth-assets.json` 只用于地形/影像/3dtiles）；来源与许可信息只保留在各模型目录的 `README.md` 与 `LICENSE-*.txt`
 
 ## 资源概览
 
@@ -49,40 +49,16 @@ docs/assets/
 
 许可构成：CC0 38 · CC-BY 43 · CC0+商标声明 17 · CC-BY+商标声明 13 · CC0+CC-BY 5。
 
-## 索引格式
-
-第 1 级 `docs/assets/index.json`：
-
-```json
-{"schema": 1,"updated": "2026-11-27","counting": "files/bytes 从磁盘实算，不含各级 index.json","files": 384,"bytes": 413326024,"series": [{"name": "default","path": "default/","index": "default/index.json","types": 1,"files": 384,"bytes": 413326024}]}
-```
-
-第 2 级 `docs/assets/default/index.json`：
-
-```json
-{"schema": 1,"updated": "2026-11-27","series": "default","counting": "files/bytes 从磁盘实算，不含各级 index.json","files": 384,"bytes": 413326024,"types": [{"name": "gltfs","path": "gltfs/","index": "gltfs/index.json","resources": 116,"files": 384,"bytes": 413326024}]}
-```
-
-第 3 级 `docs/assets/default/gltfs/index.json`（示例条目）：
-
-```json
-{"name": "Box","kind": "dir","path": "Box/","entry": "Box.glb","files": 3,"bytes": 15596,"source": "Khronos glTF-Sample-Assets@e124e8d8 / Box / 2017 Cesium","license": "CC-BY-4.0"}
-```
-
-所有路径均为相对路径，不含域名；切换分发域名时索引无需改动。
-
 ## 站点
 
-- `/` —— 资源浏览页，三级逐级展开（单文件 HTML，数据内嵌）
-- `/assets/index.json` —— 第 1 级索引
-- `/assets/default/index.json` —— 第 2 级索引
-- `/assets/default/gltfs/index.json` —— 第 3 级索引
+- `/` —— glTF 工作台（搜索 + Babylon Viewer 预览 + Inspector 调试；资源清单内嵌自自述文件重生成）
+- `/assets/.u32-dir.json` —— 根目录清单，逐级下钻入口
 - `/llms.txt` —— AI 使用入口
 
 ## 与 u32-earth 的对接
 
-u32-earth 直接请求 `https://khronos-gltf-samples.u32.cn/assets/default/gltfs/<资源名>/<资源名>.glb`，无需改动 `u32-earth-official-assets`。本仓库只提供资源与索引，不修改 u32-earth 代码。
+u32-earth 资源库直接浏览本站目录清单并按自述文件载入模型，无需改动 `u32-earth-official-assets`。
 
 ## License
 
-本仓库自身（脚本、文档、站点）为 MIT，详见 [LICENSE](LICENSE)。该 MIT 许可**不适用于** `docs/assets/**` 内的 glTF 资源；资源许可见各资源目录的 `LICENSE-*.txt` 与第 3 级索引的 `license` 字段。商标声明随资源保留，不构成 Khronos / Cesium 标识的使用授权。
+本仓库自身（脚本、文档、站点）为 MIT，详见 [LICENSE](LICENSE)。该 MIT 许可**不适用于** `docs/assets/**` 内的 glTF 资源；资源许可见各模型目录的 `LICENSE-*.txt`。商标声明随资源保留，不构成 Khronos / Cesium 标识的使用授权。

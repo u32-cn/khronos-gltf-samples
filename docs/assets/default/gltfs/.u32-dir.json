@@ -1,0 +1,719 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T07:04:03Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "ABeautifulGame",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AlphaBlendModeTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnimatedColorsCube",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnimatedMorphCube",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnimationPointerUVs",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnisotropyBarnLamp",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnisotropyDiscTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnisotropyRotationTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AnisotropyStrengthTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AntiqueCamera",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "AttenuationTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Avocado",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BarramundiFish",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoomBox",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Box",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoxAnimated",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoxInterleaved",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoxTextured",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoxTexturedNonPowerOfTwo",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "BoxVertexColors",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CarbonFibre",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CarConcept",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CesiumMan",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CesiumMilkTruck",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ChairDamaskPurplegold",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ChronographWatch",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ClearCoatCarPaint",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ClearCoatTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ClearcoatWicker",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CommercialRefrigerator",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareAlphaCoverage",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareAmbientOcclusion",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareAnisotropy",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareBaseColor",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareClearcoat",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareDispersion",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareEmissiveStrength",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareIor",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareIridescence",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareMetallic",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareNormal",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareRoughness",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareSheen",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareSpecular",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareTransmission",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CompareVolume",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Corset",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "CubeVisibility",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "DiffuseTransmissionPlant",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "DiffuseTransmissionTeacup",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "DiffuseTransmissionTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "DirectionalLight",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "DispersionTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "EmissiveStrengthTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Fox",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "GlamVelvetSofa",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "GlassBrokenWindow",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "GlassHurricaneCandleHolder",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "GlassVaseFlowers",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "InterpolationTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "IORTestGrid",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "IridescenceAbalone",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "IridescenceLamp",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "IridescenceSuzanne",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "IridescentDishWithOlives",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Lantern",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "LightsPunctualLamp",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "LightVisibility",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MaterialsVariantsShoe",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MetalRoughSpheres",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MetalRoughSpheresNoTextures",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MorphPrimitivesTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MorphStressTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MosquitoInAmber",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "MultiUVTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "NegativeScaleTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "NodePerformanceTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "NodeVisibilityTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "NormalTangentMirrorTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "NormalTangentTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "OrientationTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "PointLightIntensityTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "PotOfCoals",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "PotOfCoalsAnimationPointer",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "RecursiveSkeletons",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "RiggedFigure",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "RiggedSimple",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ScatterAnemone",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ScatteringSkull",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ScatterPlant",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ScatterTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SheenChair",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SheenTestGrid",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SheenWoodLeatherSofa",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SimpleInstancing",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SpecGlossVsMetalRough",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SpecularSilkPouf",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SpecularTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "SunglassesKhronos",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TextureCoordinateTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TextureEncodingTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TextureLinearInterpolationTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TextureSettingsTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TextureTransformMultiTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "ToyCar",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TrafficCone",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TransmissionOrderTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TransmissionRoughnessTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TransmissionTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "TransmissionThinwallTestGrid",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "Unicode❤♻Test",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "UnlitTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "USDShaderBallForGltf",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "VertexColorTest",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "WaterBottle",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:46Z"
+      },
+      {
+        "name": "XmpMetadataRoundedCube",
+        "type": "dir",
+        "sizeBytes": null,
+        "mtime": "2026-11-28T09:50:47Z"
+      },
+      {
+        "name": ".u32-dir.json",
+        "type": "file",
+        "sizeBytes": 17108,
+        "mtime": "2026-11-28T09:39:13Z"
+      }
+    ]
+  }
+}

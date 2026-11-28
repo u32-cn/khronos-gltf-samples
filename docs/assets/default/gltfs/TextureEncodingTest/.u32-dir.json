@@ -1,0 +1,35 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T09:51:30Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "LICENSE-CC0-1.0.txt",
+        "type": "file",
+        "sizeBytes": 6533,
+        "mtime": "2026-11-27T03:42:14Z"
+      },
+      {
+        "name": "README.md",
+        "type": "file",
+        "sizeBytes": 2038,
+        "mtime": "2026-11-27T03:42:13Z"
+      },
+      {
+        "name": "TextureEncodingTest.glb",
+        "type": "file",
+        "sizeBytes": 21612,
+        "mtime": "2026-11-27T03:42:12Z"
+      }
+    ]
+  }
+}

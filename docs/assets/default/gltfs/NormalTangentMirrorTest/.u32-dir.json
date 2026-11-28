@@ -1,0 +1,35 @@
+{
+  "magic": "u32-dir-listing",
+  "version": 1,
+  "meta": {
+    "author": "vtxf",
+    "created": "2026-11-28T09:51:30Z",
+    "updated": "2026-11-28T09:51:30Z",
+    "generator": "u32-ls gen-dir-listing@1.11.1",
+    "title": "目录清单",
+    "u32-origin": "static"
+  },
+  "data": {
+    "writable": false,
+    "entries": [
+      {
+        "name": "LICENSE-CC-BY-4.0.txt",
+        "type": "file",
+        "sizeBytes": 13034,
+        "mtime": "2026-11-27T03:38:44Z"
+      },
+      {
+        "name": "NormalTangentMirrorTest.glb",
+        "type": "file",
+        "sizeBytes": 1567084,
+        "mtime": "2026-11-27T03:38:43Z"
+      },
+      {
+        "name": "README.md",
+        "type": "file",
+        "sizeBytes": 4436,
+        "mtime": "2026-11-27T03:38:44Z"
+      }
+    ]
+  }
+}
